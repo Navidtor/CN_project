@@ -240,7 +240,7 @@ export const VehicleDetailView: React.FC<VehicleDetailViewProps> = ({ vehicle })
         vehicleId: vehicle.id,
         vehicleModel: vehicle.model,
         customerPhone: phone,
-        estimatedFee: 450_000,
+        estimatedFee: 1_200_000,
         details: `متقاضی: ${setadName.trim() || 'کاربر'} • وضعیت توکن: ${
           setadTokenStatus === 'has_token' ? 'دارای توکن فعال' : 'نیازمند ثبت‌نام و دریافت توکن'
         } • سقف پیشنهاد: ${formatToman(bidNum)}`,
@@ -259,7 +259,7 @@ export const VehicleDetailView: React.FC<VehicleDetailViewProps> = ({ vehicle })
         vehicleId: vehicle.id,
         vehicleModel: vehicle.model,
         customerPhone: phone,
-        estimatedFee: 90_000,
+        estimatedFee: 650_000,
         details: `قطعه درخواستی: ${videoPart}${videoNote.trim() ? ` • توضیح: ${videoNote.trim()}` : ''}`,
       });
       setVideoOpen(false);
@@ -322,11 +322,31 @@ export const VehicleDetailView: React.FC<VehicleDetailViewProps> = ({ vehicle })
       {/* Header Title Card */}
       <section className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 min-w-0">
             <div className="text-xs font-semibold text-slate-500">{vehicle.auctionTitle}</div>
             <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900">
               {vehicle.model}
             </h1>
+            {(vehicle.lotCode || vehicle.trimBadgeEn) && (
+              <div className="flex flex-wrap items-center gap-2">
+                {vehicle.lotCode && (
+                  <span
+                    dir="ltr"
+                    className="inline-flex items-center font-mono text-[11px] font-bold bg-slate-900 text-amber-300 px-2.5 py-0.5 rounded-md tracking-tight"
+                  >
+                    Lot #{vehicle.lotCode}
+                  </span>
+                )}
+                {vehicle.trimBadgeEn && (
+                  <span
+                    dir="ltr"
+                    className="inline-flex items-center text-xs font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-md max-w-full truncate"
+                  >
+                    {vehicle.trimBadgeEn}
+                  </span>
+                )}
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
               <span className="bg-slate-100 px-2.5 py-1 rounded-lg font-semibold">
                 سال ساخت: {toPersianDigits(vehicle.year)}
@@ -742,6 +762,8 @@ export const VehicleDetailView: React.FC<VehicleDetailViewProps> = ({ vehicle })
             status={vehicle.engineSoundStatus}
             label={vehicle.engineSoundLabel}
             durationSec={vehicle.engineSoundDurationSec}
+            profile={vehicle.engineAudioProfile}
+            audioUrl={vehicle.engineSoundUrl}
           />
 
           {/* Type-Specific Checklist + Inspector Note */}
@@ -759,8 +781,11 @@ export const VehicleDetailView: React.FC<VehicleDetailViewProps> = ({ vehicle })
             {vehicle.auctionType === 'insurance' && vehicle.insuranceChecklist && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
-                  <div className="text-[11px] font-semibold text-slate-500">
-                    وضعیت ظاهری شاسی و ستون‌ها
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-semibold text-slate-500">
+                    <span>وضعیت ظاهری شاسی و ستون‌ها</span>
+                    <span dir="ltr" className="text-[10px] font-mono text-slate-400">
+                      Chassis &amp; Pillars
+                    </span>
                   </div>
                   <div className="text-xs sm:text-sm font-bold text-slate-900 mt-1 leading-relaxed">
                     {vehicle.insuranceChecklist.chassisAndPillarsVisual}
@@ -768,7 +793,12 @@ export const VehicleDetailView: React.FC<VehicleDetailViewProps> = ({ vehicle })
                 </div>
 
                 <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
-                  <div className="text-[11px] font-semibold text-slate-500">وضعیت باز شدن ایربگ</div>
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-semibold text-slate-500">
+                    <span>وضعیت باز شدن ایربگ</span>
+                    <span dir="ltr" className="text-[10px] font-mono text-slate-400">
+                      SRS Airbag
+                    </span>
+                  </div>
                   <div className="mt-1">
                     <span
                       className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg ${
@@ -785,8 +815,11 @@ export const VehicleDetailView: React.FC<VehicleDetailViewProps> = ({ vehicle })
                 </div>
 
                 <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
-                  <div className="text-[11px] font-semibold text-slate-500">
-                    سلامت ظاهری پوسته موتور و گیربکس
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-semibold text-slate-500">
+                    <span>سلامت ظاهری پوسته موتور و گیربکس</span>
+                    <span dir="ltr" className="text-[10px] font-mono text-slate-400">
+                      Engine &amp; Gearbox
+                    </span>
                   </div>
                   <div className="text-xs sm:text-sm font-bold text-slate-900 mt-1 leading-relaxed">
                     {vehicle.insuranceChecklist.engineGearboxShellVisual}
@@ -823,10 +856,15 @@ export const VehicleDetailView: React.FC<VehicleDetailViewProps> = ({ vehicle })
                       </span>
                     </div>
 
-                    <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-600">وضعیت سوییچ خودرو</span>
+                    <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between gap-2">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-xs font-semibold text-slate-600">وضعیت سوییچ خودرو</span>
+                        <span dir="ltr" className="text-[10px] font-mono text-slate-400 text-right">
+                          Key &amp; Immobilizer
+                        </span>
+                      </div>
                       <span
-                        className={`text-xs font-bold px-2.5 py-1 rounded-lg ${
+                        className={`text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 ${
                           vehicle.impoundSetadChecklist.hasKey
                             ? 'bg-emerald-100 text-emerald-800'
                             : 'bg-rose-100 text-rose-800'
@@ -840,12 +878,12 @@ export const VehicleDetailView: React.FC<VehicleDetailViewProps> = ({ vehicle })
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     {(
                       [
-                        { key: 'ecu', label: 'کامپیوتر (ECU)' },
-                        { key: 'battery', label: 'باتری' },
-                        { key: 'alternator', label: 'دینام' },
-                        { key: 'catalyticConverter', label: 'کاتالیزور' },
-                        { key: 'stereo', label: 'ضبط و پخش' },
-                        { key: 'spareTire', label: 'زاپاس و جک' },
+                        { key: 'ecu', label: 'کامپیوتر موتور', en: 'ECU' },
+                        { key: 'battery', label: 'باتری', en: undefined },
+                        { key: 'alternator', label: 'دینام', en: undefined },
+                        { key: 'catalyticConverter', label: 'کاتالیزور', en: 'Catalyst' },
+                        { key: 'stereo', label: 'ضبط و پخش', en: undefined },
+                        { key: 'spareTire', label: 'زاپاس و جک', en: undefined },
                       ] as const
                     ).map((part) => {
                       const status = vehicle.impoundSetadChecklist!.partsInventory[part.key];
@@ -855,7 +893,14 @@ export const VehicleDetailView: React.FC<VehicleDetailViewProps> = ({ vehicle })
                           key={part.key}
                           className="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col gap-1.5"
                         >
-                          <span className="text-xs font-bold text-slate-800">{part.label}</span>
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-xs font-bold text-slate-800">{part.label}</span>
+                            {part.en && (
+                              <span dir="ltr" className="text-[10px] font-mono text-slate-400">
+                                {part.en}
+                              </span>
+                            )}
+                          </div>
                           <span
                             className={`self-start text-[11px] font-bold px-2 py-0.5 rounded-md border ${meta.badgeClass}`}
                           >
@@ -871,7 +916,12 @@ export const VehicleDetailView: React.FC<VehicleDetailViewProps> = ({ vehicle })
             {vehicle.auctionType === 'governmental' && vehicle.governmentalChecklist && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
-                  <div className="text-[11px] font-semibold text-slate-500">کارکرد کیلومترشمار</div>
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-semibold text-slate-500">
+                    <span>کارکرد کیلومترشمار</span>
+                    <span dir="ltr" className="text-[10px] font-mono text-slate-400">
+                      Odometer
+                    </span>
+                  </div>
                   <div className="text-sm font-extrabold text-slate-900 mt-1">
                     {vehicle.governmentalChecklist.odometerKm !== null
                       ? `${formatPersianNumber(vehicle.governmentalChecklist.odometerKm)} کیلومتر`
@@ -1124,7 +1174,7 @@ export const VehicleDetailView: React.FC<VehicleDetailViewProps> = ({ vehicle })
               <div className="text-sm font-extrabold text-emerald-950">
                 ثبت درخواست کارگزاری ثبت‌نام و پیشنهاد در سامانه ستاد ایران
               </div>
-              <span className="text-xs font-bold text-emerald-800">کارمزد خدمات: ۴۵۰,۰۰۰ تومان</span>
+              <span className="text-xs font-bold text-emerald-800">کارمزد خدمات: ۱,۲۰۰,۰۰۰ تومان</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <input
@@ -1181,7 +1231,7 @@ export const VehicleDetailView: React.FC<VehicleDetailViewProps> = ({ vehicle })
               <div className="text-sm font-extrabold text-amber-950">
                 درخواست ویدئوی اختصاصی از قطعه دلخواه در روز بازدید
               </div>
-              <span className="text-xs font-bold text-amber-900">تعرفه ثابت: ۹۰,۰۰۰ تومان</span>
+              <span className="text-xs font-bold text-amber-900">تعرفه ثابت: ۶۵۰,۰۰۰ تومان</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <select

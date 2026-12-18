@@ -30,7 +30,7 @@ import { isVipSessionActive } from '../utils/stateStore';
 import { CountdownBadge } from './CountdownBadge';
 import { VehicleCard } from './VehicleCard';
 
-type PriceRangeFilter = 'all' | 'under_350' | '350_to_650' | 'over_650';
+type PriceRangeFilter = 'all' | 'under_1300' | '1300_to_2200' | 'over_2200';
 type SortOption = 'deadline_asc' | 'price_asc' | 'price_desc' | 'newest';
 
 const LEGAL_DISCLAIMER_TEXT =
@@ -80,17 +80,17 @@ export const HomeView: React.FC = () => {
     const list = state.vehicles.filter((v) => {
       if (selectedType !== 'all' && v.auctionType !== selectedType) return false;
 
-      if (priceRange === 'under_350' && v.basePrice >= 350_000_000) return false;
+      if (priceRange === 'under_1300' && v.basePrice >= 1_300_000_000) return false;
       if (
-        priceRange === '350_to_650' &&
-        (v.basePrice < 350_000_000 || v.basePrice > 650_000_000)
+        priceRange === '1300_to_2200' &&
+        (v.basePrice < 1_300_000_000 || v.basePrice > 2_200_000_000)
       )
         return false;
-      if (priceRange === 'over_650' && v.basePrice <= 650_000_000) return false;
+      if (priceRange === 'over_2200' && v.basePrice <= 2_200_000_000) return false;
 
       if (q) {
         const hay = normalizeDigitsToEnglish(
-          `${v.model} ${v.year} ${v.auctionTitle} ${v.parkingName} ${v.color}`.toLowerCase()
+          `${v.model} ${v.trimBadgeEn ?? ''} ${v.lotCode ?? ''} ${v.year} ${v.auctionTitle} ${v.parkingName} ${v.color}`.toLowerCase()
         );
         if (!hay.includes(q)) return false;
       }
@@ -134,9 +134,14 @@ export const HomeView: React.FC = () => {
       <section className="rounded-3xl bg-gradient-to-bl from-slate-900 via-slate-900 to-slate-800 text-white p-5 sm:p-7 shadow-lg border border-slate-800 relative overflow-hidden">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold px-3 py-1 rounded-full">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>صرفه‌جویی ۷۵٪ در هزینه و وقت بازدید پارکینگ‌ها</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold px-3 py-1 rounded-full">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>صرفه‌جویی ۷۵٪ در هزینه و وقت بازدید پارکینگ‌ها</span>
+              </div>
+              <span className="inline-flex items-center bg-white/10 border border-white/15 text-slate-200 text-[11px] font-semibold px-3 py-1 rounded-full">
+                بروزرسانی نرخ‌های بازار: ۲۵ آذر ۱۴۰۵
+              </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold leading-tight">
               قبل از سفر به پارکینگ‌های حاشیه شهر، وضعیت واقعی خودروهای مزایده‌ای را ببینید
@@ -231,9 +236,17 @@ export const HomeView: React.FC = () => {
                         key={car.id}
                         type="button"
                         onClick={() => openVehicleDetail(car.id)}
-                        className="text-[11px] bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-900 border border-slate-200 px-2 py-1 rounded-lg transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-[11px] bg-slate-100 hover:bg-amber-50 text-slate-700 hover:text-amber-900 border border-slate-200 px-2 py-1 rounded-lg transition-colors cursor-pointer max-w-full"
                       >
-                        {car.model.split('(')[0].trim()}
+                        {car.lotCode && (
+                          <span
+                            dir="ltr"
+                            className="font-mono text-[10px] font-bold text-slate-500 bg-white px-1.5 py-0.5 rounded border border-slate-200/80 shrink-0"
+                          >
+                            {car.lotCode}
+                          </span>
+                        )}
+                        <span className="truncate">{car.model.split('(')[0].trim()}</span>
                       </button>
                     ))}
                   </div>
@@ -281,7 +294,7 @@ export const HomeView: React.FC = () => {
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="جستجوی مدل خودرو، نام پارکینگ یا عنوان مزایده..."
+              placeholder="جستجوی مدل، کد لات یا نام انگلیسی (مثلاً Pars، QUIK-R، Runna)..."
               className="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
             />
           </div>
@@ -349,9 +362,9 @@ export const HomeView: React.FC = () => {
           {(
             [
               { key: 'all', label: 'همه قیمت‌ها' },
-              { key: 'under_350', label: 'زیر ۳۵۰ میلیون' },
-              { key: '350_to_650', label: '۳۵۰ تا ۶۵۰ میلیون' },
-              { key: 'over_650', label: 'بالای ۶۵۰ میلیون' },
+              { key: 'under_1300', label: 'زیر ۱.۳ میلیارد' },
+              { key: '1300_to_2200', label: '۱.۳ تا ۲.۲ میلیارد' },
+              { key: 'over_2200', label: 'بالای ۲.۲ میلیارد' },
             ] as const
           ).map((item) => (
             <button
@@ -448,7 +461,17 @@ export const HomeView: React.FC = () => {
                             key={car.id}
                             className="flex items-center justify-between text-xs bg-slate-50 px-3 py-2 rounded-lg border border-slate-200"
                           >
-                            <span className="font-semibold text-slate-800">{car.model}</span>
+                            <span className="font-semibold text-slate-800 inline-flex items-center gap-1.5 min-w-0">
+                              {car.lotCode && (
+                                <span
+                                  dir="ltr"
+                                  className="font-mono text-[10px] font-bold text-slate-500 bg-white px-1.5 py-0.5 rounded border border-slate-200 shrink-0"
+                                >
+                                  {car.lotCode}
+                                </span>
+                              )}
+                              <span className="truncate">{car.model}</span>
+                            </span>
                             <span className="text-slate-500">{formatToman(car.basePrice)}</span>
                           </li>
                         ))}

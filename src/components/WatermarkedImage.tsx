@@ -261,9 +261,16 @@ export const WatermarkedImage: React.FC<WatermarkedImageProps> = ({
 
         {/* Anti-copy subtle pill */}
         {!locked && !compact && (
-          <div className="absolute bottom-2.5 right-2.5 z-30 hidden sm:inline-flex items-center gap-1 bg-slate-950/75 text-amber-300 text-[10px] font-medium px-2 py-1 rounded-md">
-            <ShieldAlert className="w-3 h-3" />
-            <span>واترمارک اختصاصی {userPhoneText}</span>
+          <div className="absolute bottom-2.5 right-2.5 z-30 inline-flex items-center gap-1.5 bg-slate-950/75 text-amber-300 text-[10px] font-medium px-2 py-1 rounded-md backdrop-blur-sm max-w-[calc(100%-7.5rem)]">
+            <ShieldAlert className="w-3 h-3 shrink-0" />
+            <span className="hidden sm:inline truncate">واترمارک اختصاصی {userPhoneText}</span>
+            <span className="hidden sm:inline text-white/35">•</span>
+            <span
+              dir="ltr"
+              className="font-mono text-[9px] font-semibold text-slate-200 tracking-tight shrink-0"
+            >
+              Didban Verified
+            </span>
           </div>
         )}
       </div>
@@ -322,6 +329,17 @@ export const WatermarkedImage: React.FC<WatermarkedImageProps> = ({
                 {renderFallbackWatermarkOverlay()}
               </div>
             )}
+            <div className="absolute bottom-2.5 right-2.5 z-30 inline-flex items-center gap-1.5 bg-slate-950/75 text-amber-300 text-[10px] font-medium px-2 py-1 rounded-md backdrop-blur-sm pointer-events-none">
+              <ShieldAlert className="w-3 h-3 shrink-0" />
+              <span className="hidden sm:inline">واترمارک اختصاصی {userPhoneText}</span>
+              <span className="hidden sm:inline text-white/35">•</span>
+              <span
+                dir="ltr"
+                className="font-mono text-[9px] font-semibold text-slate-200 tracking-tight shrink-0"
+              >
+                Didban Verified
+              </span>
+            </div>
           </div>
 
           {caption && (

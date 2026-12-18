@@ -16,7 +16,7 @@ import type {
 import { DEFAULT_TRAVEL_COST_C, TEST_OTP_CODE } from './pricing.ts';
 
 export const STORAGE_KEY = 'didban_mozayedeh_state_v1';
-export const CURRENT_STATE_VERSION = 1;
+export const CURRENT_STATE_VERSION = 3;
 
 export function createInitialAppState(baseMs: number = Date.now()): PersistedAppState {
   return {
@@ -49,7 +49,13 @@ export function loadPersistedState(
       return createInitialAppState(nowMs);
     }
     const parsed = JSON.parse(raw) as Partial<PersistedAppState>;
-    if (!parsed || parsed.version !== CURRENT_STATE_VERSION) {
+    if (
+      !parsed ||
+      typeof parsed.version !== 'number' ||
+      !Number.isInteger(parsed.version) ||
+      parsed.version < 2 ||
+      parsed.version > CURRENT_STATE_VERSION
+    ) {
       return createInitialAppState(nowMs);
     }
 
@@ -60,15 +66,64 @@ export function loadPersistedState(
         : {};
 
     const rawUser = parsed.user ?? null;
-    const sanitizedUser: UserSession | null = rawUser
-      ? {
-          phone: rawUser.phone,
-          isVip: isVipSessionActive(rawUser, nowMs),
-          vipExpiresAtIso: isVipSessionActive(rawUser, nowMs)
-            ? (rawUser.vipExpiresAtIso ?? null)
-            : null,
-        }
-      : null;
+    const sanitizedUser: UserSession | null =
+      rawUser && typeof rawUser.phone === 'string'
+        ? {
+            phone: rawUser.phone,
+            isVip: isVipSessionActive(rawUser, nowMs),
+            vipExpiresAtIso: isVipSessionActive(rawUser, nowMs)
+              ? (rawUser.vipExpiresAtIso ?? null)
+              : null,
+          }
+        : null;
+
+    const isMigratingFromV2 = parsed.version === 2;
+
+    let resolvedVehicles = fallback.vehicles;
+    let resolvedAuctions = fallback.auctions;
+    let resolvedWinningBids = fallback.winningBids;
+    let resolvedResaleListings = fallback.resaleListings;
+
+    if (isMigratingFromV2) {
+      const seedVehicleIds = new Set(fallback.vehicles.map((v) => v.id));
+      const customVehicles = Array.isArray(parsed.vehicles)
+        ? parsed.vehicles.filter((v) => v && typeof v.id === 'string' && !seedVehicleIds.has(v.id))
+        : [];
+      resolvedVehicles = [...customVehicles, ...fallback.vehicles];
+
+      const seedAuctionIds = new Set(fallback.auctions.map((a) => a.id));
+      const customAuctions = Array.isArray(parsed.auctions)
+        ? parsed.auctions.filter((a) => a && typeof a.id === 'string' && !seedAuctionIds.has(a.id))
+        : [];
+      resolvedAuctions = [...customAuctions, ...fallback.auctions];
+
+      resolvedWinningBids = fallback.winningBids;
+
+      const seedResaleIds = new Set(fallback.resaleListings.map((r) => r.id));
+      const customResales = Array.isArray(parsed.resaleListings)
+        ? parsed.resaleListings.filter(
+            (r) => r && typeof r.id === 'string' && !seedResaleIds.has(r.id)
+          )
+        : [];
+      resolvedResaleListings = [...customResales, ...fallback.resaleListings];
+    } else {
+      resolvedVehicles =
+        Array.isArray(parsed.vehicles) && parsed.vehicles.length > 0
+          ? parsed.vehicles
+          : fallback.vehicles;
+      resolvedAuctions =
+        Array.isArray(parsed.auctions) && parsed.auctions.length > 0
+          ? parsed.auctions
+          : fallback.auctions;
+      resolvedWinningBids =
+        Array.isArray(parsed.winningBids) && parsed.winningBids.length > 0
+          ? parsed.winningBids
+          : fallback.winningBids;
+      resolvedResaleListings =
+        Array.isArray(parsed.resaleListings) && parsed.resaleListings.length > 0
+          ? parsed.resaleListings
+          : fallback.resaleListings;
+    }
 
     return {
       version: CURRENT_STATE_VERSION,
@@ -80,22 +135,10 @@ export function loadPersistedState(
         ? parsed.unlockedAuctionIds
         : [],
       entitlementsByPhone,
-      vehicles:
-        Array.isArray(parsed.vehicles) && parsed.vehicles.length > 0
-          ? parsed.vehicles
-          : fallback.vehicles,
-      auctions:
-        Array.isArray(parsed.auctions) && parsed.auctions.length > 0
-          ? parsed.auctions
-          : fallback.auctions,
-      winningBids:
-        Array.isArray(parsed.winningBids) && parsed.winningBids.length > 0
-          ? parsed.winningBids
-          : fallback.winningBids,
-      resaleListings:
-        Array.isArray(parsed.resaleListings) && parsed.resaleListings.length > 0
-          ? parsed.resaleListings
-          : fallback.resaleListings,
+      vehicles: resolvedVehicles,
+      auctions: resolvedAuctions,
+      winningBids: resolvedWinningBids,
+      resaleListings: resolvedResaleListings,
       serviceRequests: Array.isArray(parsed.serviceRequests) ? parsed.serviceRequests : [],
       travelCostC:
         typeof parsed.travelCostC === 'number' && parsed.travelCostC > 0
@@ -103,7 +146,7 @@ export function loadPersistedState(
           : DEFAULT_TRAVEL_COST_C,
     };
   } catch {
-    return createInitialAppState();
+    return createInitialAppState(nowMs);
   }
 }
 

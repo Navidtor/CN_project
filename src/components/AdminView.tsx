@@ -46,10 +46,10 @@ export const AdminView: React.FC = () => {
     'مزایده جدید پارکینگ — ثبت میدانی'
   );
   const [model, setModel] = useState('');
-  const [year, setYear] = useState('1400');
+  const [year, setYear] = useState('1402');
   const [color, setColor] = useState('سفید');
-  const [basePrice, setBasePrice] = useState('420000000');
-  const [depositAmount, setDepositAmount] = useState('30000000');
+  const [basePrice, setBasePrice] = useState('1650000000');
+  const [depositAmount, setDepositAmount] = useState('150000000');
   const [parkingName, setParkingName] = useState('پارکینگ مرکزی شماره ۲');
   const [parkingAddress, setParkingAddress] = useState('کیلومتر ۱۵ جاده قدیم، بلوار صنعت');
   const [visitingHours, setVisitingHours] = useState('شنبه تا سه‌شنبه • ۹ تا ۱۴');
@@ -190,12 +190,12 @@ export const AdminView: React.FC = () => {
 
     const missingPartsList = (
       [
-        { key: 'ecu', name: 'کامپیوتر خودرو (ECU)', min: 7_000_000, max: 11_000_000 },
-        { key: 'battery', name: 'باتری خودرو', min: 3_000_000, max: 4_200_000 },
-        { key: 'alternator', name: 'دینام', min: 4_000_000, max: 5_500_000 },
-        { key: 'catalyticConverter', name: 'کاتالیزور اگزوز', min: 6_500_000, max: 9_500_000 },
-        { key: 'stereo', name: 'ضبط و سیستم صوتی', min: 1_800_000, max: 2_800_000 },
-        { key: 'spareTire', name: 'لاستیک زاپاس و جک', min: 2_500_000, max: 3_800_000 },
+        { key: 'ecu', name: 'کامپیوتر خودرو (ECU)', min: 16_000_000, max: 25_000_000 },
+        { key: 'battery', name: 'باتری خودرو', min: 5_200_000, max: 7_200_000 },
+        { key: 'alternator', name: 'دینام', min: 8_500_000, max: 12_000_000 },
+        { key: 'catalyticConverter', name: 'کاتالیزور اگزوز', min: 15_000_000, max: 24_000_000 },
+        { key: 'stereo', name: 'ضبط و سیستم صوتی', min: 3_500_000, max: 5_800_000 },
+        { key: 'spareTire', name: 'لاستیک زاپاس و جک', min: 7_500_000, max: 10_800_000 },
       ] as const
     )
       .filter((item) => missingToggles[item.key])
@@ -214,15 +214,15 @@ export const AdminView: React.FC = () => {
       auctionTitle: chosenAuction ? chosenAuction.title : customAuctionTitle.trim() || 'مزایده جدید پارکینگ',
       auctionType: effectiveType,
       model: trimmedModel,
-      year: Number.isFinite(parsedYear) && parsedYear > 1300 ? parsedYear : 1400,
+      year: Number.isFinite(parsedYear) && parsedYear > 1300 ? parsedYear : 1402,
       color: color.trim() || 'سفید',
       basePrice: Math.max(
-        50_000_000,
-        Number.isFinite(parsedBasePrice) && parsedBasePrice > 0 ? parsedBasePrice : 400_000_000
+        200_000_000,
+        Number.isFinite(parsedBasePrice) && parsedBasePrice > 0 ? parsedBasePrice : 1_500_000_000
       ),
       depositAmount: Math.max(
-        5_000_000,
-        Number.isFinite(parsedDeposit) && parsedDeposit > 0 ? parsedDeposit : 30_000_000
+        20_000_000,
+        Number.isFinite(parsedDeposit) && parsedDeposit > 0 ? parsedDeposit : 150_000_000
       ),
       visitingHours: visitingHours.trim() || 'طبق برنامه بازدید مزایده',
       parkingName: parkingName.trim() || 'پارکینگ مزایده',

@@ -27,10 +27,10 @@ export const ResaleShowcaseView: React.FC = () => {
 
   const [formOpen, setFormOpen] = useState(false);
   const [model, setModel] = useState('');
-  const [year, setYear] = useState('1400');
+  const [year, setYear] = useState('1402');
   const [sourceLabel, setSourceLabel] = useState('برنده مزایده بیمه / دولتی');
-  const [winPrice, setWinPrice] = useState('450000000');
-  const [askPrice, setAskPrice] = useState('520000000');
+  const [winPrice, setWinPrice] = useState('1850000000');
+  const [askPrice, setAskPrice] = useState('2120000000');
   const [statusTag, setStatusTag] = useState('فروش فوری آماده انتقال');
   const [description, setDescription] = useState('');
   const [sellerName, setSellerName] = useState('');
@@ -59,10 +59,10 @@ export const ResaleShowcaseView: React.FC = () => {
     const parsedAsk = Number(normalizeDigitsToEnglish(askPrice));
     addResaleListing({
       vehicleModel: trimmedModel,
-      year: Number.isFinite(parsedYear) && parsedYear > 1300 ? parsedYear : 1400,
+      year: Number.isFinite(parsedYear) && parsedYear > 1300 ? parsedYear : 1402,
       auctionSourceLabel: sourceLabel.trim() || 'برنده مزایده',
       auctionWinPrice: Number.isFinite(parsedWin) && parsedWin > 0 ? parsedWin : undefined,
-      askingPrice: Number.isFinite(parsedAsk) && parsedAsk > 0 ? parsedAsk : 500_000_000,
+      askingPrice: Number.isFinite(parsedAsk) && parsedAsk > 0 ? parsedAsk : 1_900_000_000,
       statusTag: statusTag.trim() || 'فروش فوری آماده انتقال',
       description: description.trim(),
       sellerName: sellerName.trim() || 'برنده مزایده',
@@ -240,7 +240,7 @@ export const ResaleShowcaseView: React.FC = () => {
                   required
                   value={year}
                   onChange={(e) => setYear(e.target.value)}
-                  placeholder="سال ساخت (مثلاً ۱۴۰۰)"
+                  placeholder="سال ساخت (مثلاً ۱۴۰۲)"
                   className="px-3 py-2.5 rounded-xl border border-slate-300 text-xs"
                 />
               </div>

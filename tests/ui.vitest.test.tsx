@@ -26,6 +26,7 @@ describe('Didban Mozayedeh End-to-End UI Flows', () => {
   it('renders RTL showcase with 4 auction packs, >= 8 vehicles, filters, and sorting', () => {
     render(<App />);
     expect(screen.getAllByText(/دیدبان مزایده/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/بروزرسانی نرخ‌های بازار: ۲۵ آذر ۱۴۰۵/)).toBeInTheDocument();
     expect(screen.getByText(/پکیج کامل مزایده‌ها/)).toBeInTheDocument();
     expect(screen.queryByText(/P_pack/)).not.toBeInTheDocument();
     expect(screen.getByText(/خودروهای مستندسازی‌شده \(۱۲ خودرو\)/)).toBeInTheDocument();
@@ -33,36 +34,65 @@ describe('Didban Mozayedeh End-to-End UI Flows', () => {
     // Filter by auction type: بیمه
     fireEvent.click(screen.getByRole('button', { name: /بیمه \(۳\)/ }));
     expect(screen.getByText(/خودروهای مستندسازی‌شده \(۳ خودرو\)/)).toBeInTheDocument();
-    expect(screen.getByText(/دنا پلاس توربو اتوماتیک \(تصادفی بیمه ایران\)/)).toBeInTheDocument();
-    expect(screen.queryByText(/پژو پارس TU5 \(مزایده دولتی اداره برق\)/)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /دنا پلاس توربو اتوماتیک آپشنال/ })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: /پژو پارس LX موتور TU5/ })
+    ).not.toBeInTheDocument();
 
-    // Filter by price range: بالای ۶۵۰ میلیون
-    fireEvent.click(screen.getByRole('button', { name: /بالای ۶۵۰ میلیون/ }));
+    // Filter by price range: بالای ۲.۲ میلیارد
+    fireEvent.click(screen.getByRole('button', { name: /بالای ۲\.۲ میلیارد/ }));
     expect(screen.getByText(/خودروهای مستندسازی‌شده \(۱ خودرو\)/)).toBeInTheDocument();
-    expect(screen.getByText(/دنا پلاس توربو اتوماتیک \(تصادفی بیمه ایران\)/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /دنا پلاس توربو اتوماتیک آپشنال/ })
+    ).toBeInTheDocument();
 
     // Reset filters and sort by price descending
     fireEvent.click(screen.getByRole('button', { name: /^همه \(۱۲\)/ }));
     fireEvent.click(screen.getByRole('button', { name: /همه قیمت‌ها/ }));
     const sortSelect = screen.getByLabelText('مرتب‌سازی');
     fireEvent.change(sortSelect, { target: { value: 'price_desc' } });
-    expect(screen.getByText(/جک S5 توربو اتوماتیک \(ستاد اجرایی\)/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /جک S5 اتوماتیک ۲ لیتری توربو/ })
+    ).toBeInTheDocument();
+    expect(screen.getByText('Lot #GOV-101')).toBeInTheDocument();
+    expect(screen.getByText('IKCO Pars LX • TU5')).toBeInTheDocument();
+    expect(screen.queryByText(/P_pack/)).not.toBeInTheDocument();
   });
 
-  it('matches Persian vehicle models when searching with English digits (e.g. 206)', () => {
+  it('matches Persian vehicle models via English digits, English trim badges, and lot codes', () => {
     render(<App />);
-    const searchInput = screen.getByPlaceholderText(/جستجوی مدل خودرو/);
+    const searchInput = screen.getByPlaceholderText(/جستجوی مدل/);
+
     fireEvent.change(searchInput, { target: { value: '206' } });
     expect(screen.getByText(/خودروهای مستندسازی‌شده \(۱ خودرو\)/)).toBeInTheDocument();
-    expect(screen.getByText(/پژو ۲۰۶ تیپ ۵ \(خسارتی بیمه\)/)).toBeInTheDocument();
-    expect(screen.queryByText(/پراید ۱۳۱ SE \(ستاد اجرایی\)/)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /پژو ۲۰۶ تیپ ۵ موتور TU5/ })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /پراید ۱۳۱ تیپ SE/ })).not.toBeInTheDocument();
+
+    fireEvent.change(searchInput, { target: { value: 'QUIK-R' } });
+    expect(screen.getByText(/خودروهای مستندسازی‌شده \(۱ خودرو\)/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /کوییک R دنده‌ای دو رنگ/ })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: /پژو پارس LX موتور TU5/ })
+    ).not.toBeInTheDocument();
+
+    fireEvent.change(searchInput, { target: { value: 'Runna+' } });
+    expect(screen.getByText(/خودروهای مستندسازی‌شده \(۱ خودرو\)/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /رانا پلاس پانوراما ۶ دنده/ })).toBeInTheDocument();
+
+    fireEvent.change(searchInput, { target: { value: 'GOV-101' } });
+    expect(screen.getByText(/خودروهای مستندسازی‌شده \(۱ خودرو\)/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /پژو پارس LX موتور TU5/ })).toBeInTheDocument();
   });
 
   it('enforces mandatory legal disclaimer, validates OTP, unlocks report with watermark, anti-copy, and <audio> WAV player', async () => {
     render(<App />);
 
     // Open governmental vehicle with recorded engine sound
-    fireEvent.click(screen.getByText(/پژو پارس TU5 \(مزایده دولتی اداره برق\)/));
+    fireEvent.click(screen.getByRole('heading', { name: /پژو پارس LX موتور TU5/ }));
+    expect(screen.getByText('Lot #GOV-101')).toBeInTheDocument();
+    expect(screen.getByText('IKCO Pars LX • TU5')).toBeInTheDocument();
 
     // Mobile quick-jump unlock CTA is present while locked and scrolls to paywall
     const quickJumpBtn = screen.getByRole('button', { name: /انتخاب مدل و بازگشایی/ });
@@ -107,9 +137,10 @@ describe('Didban Mozayedeh End-to-End UI Flows', () => {
     expect(screen.getAllByText(/۰۹۱۲۳۴۵۶۷۸۹/).length).toBeGreaterThan(0);
 
     // Anti-copy contextmenu triggers protection warning toast & main/thumbnail photos use object-contain (uncropped)
-    const mainPhoto = screen.getByAltText(/پژو پارس TU5 .* - نمای جلو و بدنه/);
+    const mainPhoto = screen.getByAltText(/پژو پارس LX موتور TU5 - نمای جلو و بدنه/);
     expect(mainPhoto.className).toContain('object-contain');
     expect(screen.getByAltText('کابین و داشبورد').className).toContain('object-contain');
+    expect(screen.getByText('Didban Verified')).toBeInTheDocument();
     fireEvent.contextMenu(mainPhoto);
     expect(screen.getByText(/امکان ذخیره یا کپی مستقیم تصویر به دلیل حفاظت کپی‌رایت غیرفعال است/)).toBeInTheDocument();
 
@@ -177,6 +208,7 @@ describe('Didban Mozayedeh End-to-End UI Flows', () => {
 
     // Governmental checklist and missing parts estimator are visible
     expect(screen.getByText(/چک‌لیست اختصاصی مزایده دولتی/)).toBeInTheDocument();
+    expect(screen.getByText('Odometer')).toBeInTheDocument();
     expect(screen.getByText(/۱۱۸٬۴۰۰ کیلومتر/)).toBeInTheDocument();
     expect(screen.getByText(/لاستیک زاپاس و جک صندوق/)).toBeInTheDocument();
   });
@@ -203,7 +235,7 @@ describe('Didban Mozayedeh End-to-End UI Flows', () => {
 
     // 3. Return to HomeView, open a DIFFERENT car in the same governmental pack (وانت آریسان ۲)
     fireEvent.click(screen.getByRole('button', { name: /ویترین مزایده‌ها/ }));
-    fireEvent.click(screen.getByText(/وانت آریسان ۲ دوگانه‌سوز \(دولتی\)/));
+    fireEvent.click(screen.getByRole('heading', { name: /وانت آریسان ۲ دوگانه‌سوز XU7P/ }));
 
     // Locked while logged out
     expect(screen.getByText(/حالت پیش‌نمایش عمومی \(قفل\)/)).toBeInTheDocument();
@@ -223,6 +255,7 @@ describe('Didban Mozayedeh End-to-End UI Flows', () => {
     // Open Winning Bids Archive
     fireEvent.click(screen.getByRole('button', { name: /بانک قیمت‌ها \(VIP\)/ }));
     expect(screen.getByText(/بانک اطلاعات «قیمت‌های برنده شده قبلی»/)).toBeInTheDocument();
+    expect(screen.getByText('VIP Archive')).toBeInTheDocument();
     expect(screen.getAllByText(/ویژه VIP/).length).toBeGreaterThan(0);
 
     // Purchase VIP
@@ -236,8 +269,11 @@ describe('Didban Mozayedeh End-to-End UI Flows', () => {
 
     // Visit insurance vehicle (دنا پلاس) -> already unlocked by VIP + shows no_permission badge & insurance checklist
     fireEvent.click(screen.getByRole('button', { name: /ویترین مزایده‌ها/ }));
-    fireEvent.click(screen.getByText(/دنا پلاس توربو اتوماتیک \(تصادفی بیمه ایران\)/));
+    fireEvent.click(screen.getByRole('heading', { name: /دنا پلاس توربو اتوماتیک آپشنال/ }));
     expect(screen.getByText('عدم مجوز استارت در پارکینگ')).toBeInTheDocument();
+    expect(screen.getByText('Chassis & Pillars')).toBeInTheDocument();
+    expect(screen.getByText('SRS Airbag')).toBeInTheDocument();
+    expect(screen.getByText('Engine & Gearbox')).toBeInTheDocument();
     expect(screen.getByText(/ایربگ‌ها باز شده‌اند/)).toBeInTheDocument();
     expect(screen.getByText(/قابل شماره‌گذاری/)).toBeInTheDocument();
   });
@@ -250,15 +286,19 @@ describe('Didban Mozayedeh End-to-End UI Flows', () => {
     await quickLogin('09125554433', '1234');
 
     // Open an impounded vehicle and unlock it via single purchase
-    fireEvent.click(screen.getByText(/سمند LX EF7 \(توقیفی پارکینگ مرکزی\)/));
+    fireEvent.click(screen.getByRole('heading', { name: /سمند LX موتور ملی EF7/ }));
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: /پرداخت .* و باز کردن گزارش/ }));
     fireEvent.click(screen.getByRole('button', { name: /پرداخت موفق/ }));
     expect(await screen.findByText(/چک‌لیست اختصاصی مزایده توقیفی/)).toBeInTheDocument();
+    expect(screen.getByText('Key & Immobilizer')).toBeInTheDocument();
+    expect(screen.getByText('ECU')).toBeInTheDocument();
+    expect(screen.getByText('Catalyst')).toBeInTheDocument();
     expect(screen.getByText(/سوییچ ندارد/)).toBeInTheDocument();
 
     // Book Setad brokerage
     fireEvent.click(screen.getByRole('button', { name: /کارگزاری سامانه ستاد ایران/ }));
+    expect(screen.getByText(/کارمزد خدمات: ۱,۲۰۰,۰۰۰ تومان/)).toBeInTheDocument();
     fireEvent.change(screen.getByPlaceholderText(/نام و نام خانوادگی متقاضی/), {
       target: { value: 'علی کریمی' },
     });
@@ -266,6 +306,7 @@ describe('Didban Mozayedeh End-to-End UI Flows', () => {
 
     // Book custom video
     fireEvent.click(screen.getByRole('button', { name: /درخواست ویدئوی اختصاصی/ }));
+    expect(screen.getByText(/تعرفه ثابت: ۶۵۰,۰۰۰ تومان/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /ثبت سفارش ویدئوی اختصاصی/ }));
 
     // Book tow truck release service
@@ -279,7 +320,7 @@ describe('Didban Mozayedeh End-to-End UI Flows', () => {
     expect(screen.getByText(/رزرو خودروبر \/ جرثقیل کفی/)).toBeInTheDocument();
 
     // Go back to vehicle and convert it into Resale Showcase
-    fireEvent.click(screen.getByRole('button', { name: /سمند LX EF7/ }));
+    fireEvent.click(screen.getByRole('button', { name: /سمند LX موتور ملی EF7/ }));
     fireEvent.click(screen.getByRole('button', { name: /تبدیل به ویترین فروش فوری/ }));
     fireEvent.click(screen.getByRole('button', { name: /انتشار در ویترین فروش فوری/ }));
 
@@ -336,30 +377,30 @@ describe('Didban Mozayedeh End-to-End UI Flows', () => {
 
     // Change C slider -> "اعمال روی قیمت‌گذاری زنده ویترین" button appears and works
     const sliders = screen.getAllByRole('slider');
-    fireEvent.change(sliders[0], { target: { value: '800000' } });
+    fireEvent.change(sliders[0], { target: { value: '2000000' } });
     fireEvent.click(screen.getByRole('button', { name: /اعمال روی قیمت‌گذاری زنده ویترین/ }));
     expect(screen.getByText(/فعال در ویترین فعلی/)).toBeInTheDocument();
 
     // Simulate loss scenario in InvestorSimulator and verify RTL negative formatting
-    fireEvent.change(sliders[0], { target: { value: '300000' } }); // C = 300k => P1 = 75k
+    fireEvent.change(sliders[0], { target: { value: '800000' } }); // C = 800k => P1 = 200k
     fireEvent.change(sliders[1], { target: { value: '50' } }); // M = 50
-    fireEvent.change(sliders[2], { target: { value: '1' } }); // K = 1 => reportsRev = 3.75M
+    fireEvent.change(sliders[2], { target: { value: '1' } }); // K = 1 => reportsRev = 10M
     fireEvent.change(sliders[3], { target: { value: '0' } }); // S = 0 => vipRev = 0
-    fireEvent.change(sliders[4], { target: { value: '200000' } }); // E = 200k => E_total = 10M
-    fireEvent.change(sliders[5], { target: { value: '0' } }); // R_extra = 0 => Profit = -6.25M
+    fireEvent.change(sliders[4], { target: { value: '600000' } }); // E = 600k => E_total = 30M
+    fireEvent.change(sliders[5], { target: { value: '0' } }); // R_extra = 0 => Profit = -20M
 
     expect(
       screen.getByText(
-        (_, el) => el?.tagName === 'DIV' && el.textContent?.trim() === '\u200e−۶.۳ میلیون تومان'
+        (_, el) => el?.tagName === 'DIV' && el.textContent?.trim() === '\u200e−۲۰ میلیون تومان'
       )
     ).toBeInTheDocument();
     expect(
       screen.getByText(
         (_, el) =>
-          el?.tagName === 'DIV' && el.textContent?.trim() === 'دقیق: \u200e−۶٬۲۵۰٬۰۰۰ تومان'
+          el?.tagName === 'DIV' && el.textContent?.trim() === 'دقیق: \u200e−۲۰٬۰۰۰٬۰۰۰ تومان'
       )
     ).toBeInTheDocument();
-    expect(screen.getByText(/\u200e−۱۶۶\.۷٪/)).toBeInTheDocument();
+    expect(screen.getByText(/\u200e−۲۰۰٪/)).toBeInTheDocument();
   });
 
   it('supports browser/mobile Back navigation (popstate) from open modals and VehicleDetailView', () => {
@@ -375,7 +416,7 @@ describe('Didban Mozayedeh End-to-End UI Flows', () => {
     expect(screen.getByText(/پکیج کامل مزایده‌ها/)).toBeInTheDocument();
 
     // 2. Open VehicleDetailView -> open AuthModal -> Back closes AuthModal while keeping VehicleDetailView
-    fireEvent.click(screen.getByText(/پژو پارس TU5 \(مزایده دولتی اداره برق\)/));
+    fireEvent.click(screen.getByRole('heading', { name: /پژو پارس LX موتور TU5/ }));
     expect(screen.getByRole('button', { name: /بازگشت به لیست مزایده‌ها/ })).toBeInTheDocument();
     expect(window.location.hash).toBe('#vehicle=veh-pars-tu5');
 

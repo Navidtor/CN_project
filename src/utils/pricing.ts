@@ -1,6 +1,6 @@
 import type { InvestorInputs, InvestorOutputs, VehicleReport } from '../types/auction.ts';
 
-export const DEFAULT_TRAVEL_COST_C = 600_000;
+export const DEFAULT_TRAVEL_COST_C = 1_800_000;
 export const DEFAULT_PILOT_MONTHLY_VEHICLES_M = 50;
 export const PLATFORM_BRAND_NAME = 'دیدبان مزایده';
 export const TEST_OTP_CODE = '1234';

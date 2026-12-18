@@ -1,22 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
 import type { EngineSoundStatus } from '../types/auction';
-import { createEngineSoundAudioSource, type EngineAudioSource } from '../utils/audio';
+import {
+  createEngineSoundAudioSource,
+  DEFAULT_ENGINE_SOUND_DURATION_SEC,
+  type EngineAudioProfile,
+  type EngineAudioSource,
+} from '../utils/audio';
 import { toPersianDigits } from '../utils/format';
 
 interface EngineAudioPlayerProps {
   status: EngineSoundStatus;
   label: string;
   durationSec?: number;
+  profile?: EngineAudioProfile;
+  audioUrl?: string;
 }
 
-const WAVEFORM_BARS = [
-  74, 86, 94, 82, 66, 52, 42, 38, 44, 40, 36, 42, 38, 44, 52, 68,
-  84, 94, 98, 88, 72, 58, 46, 38, 36, 40, 44, 38, 42, 48, 56, 68,
-  82, 92, 96, 86, 70, 56, 46, 40, 36, 40, 44, 38, 42, 48, 44, 38,
-  34, 36, 40, 36, 32, 34, 38, 34, 30, 32, 28, 30, 26, 28, 25, 24,
-  26, 23, 22, 24, 21, 20, 22, 19,
-] as const;
+const FALLBACK_WAVEFORM_BARS: readonly number[] = Array.from({ length: 72 }, () => 26);
 
 function isJsdomEnvironment(): boolean {
   return typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent);
@@ -25,9 +26,14 @@ function isJsdomEnvironment(): boolean {
 export const EngineAudioPlayer: React.FC<EngineAudioPlayerProps> = ({
   status,
   label,
-  durationSec = 15,
+  durationSec = DEFAULT_ENGINE_SOUND_DURATION_SEC,
+  profile,
+  audioUrl,
 }) => {
-  const safeDuration = Math.max(1, Number.isFinite(durationSec) ? durationSec : 15);
+  const safeDuration = Math.max(
+    1,
+    Number.isFinite(durationSec) ? durationSec : DEFAULT_ENGINE_SOUND_DURATION_SEC
+  );
   const [isPlaying, setIsPlaying] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [audioSource, setAudioSource] = useState<EngineAudioSource | null>(null);
@@ -47,15 +53,24 @@ export const EngineAudioPlayer: React.FC<EngineAudioPlayerProps> = ({
   };
 
   useEffect(() => {
+    clearTimer();
+    isPlayingRef.current = false;
+    pendingSeekRef.current = null;
+    setIsPlaying(false);
+    setElapsedSec(0);
+
     if (status !== 'recorded') {
       setAudioSource(null);
       return;
     }
-    const source = createEngineSoundAudioSource(safeDuration);
+
+    const source = createEngineSoundAudioSource(safeDuration, profile, audioUrl);
     setAudioSource(source);
+
     return () => {
       clearTimer();
       isPlayingRef.current = false;
+      pendingSeekRef.current = null;
       if (audioRef.current && !isJsdomEnvironment()) {
         try {
           audioRef.current.pause();
@@ -65,7 +80,7 @@ export const EngineAudioPlayer: React.FC<EngineAudioPlayerProps> = ({
       }
       source.revoke();
     };
-  }, [status, safeDuration]);
+  }, [status, safeDuration, profile, audioUrl]);
 
   const stopPlayback = () => {
     clearTimer();
@@ -86,13 +101,19 @@ export const EngineAudioPlayer: React.FC<EngineAudioPlayerProps> = ({
         <div className="w-10 h-10 rounded-xl bg-amber-200/80 text-amber-900 flex items-center justify-center shrink-0">
           <AlertTriangle className="w-5 h-5" />
         </div>
-        <div className="space-y-1">
+        <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-extrabold text-amber-950">
               عدم مجوز استارت در پارکینگ
             </span>
             <span className="text-[11px] font-semibold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">
               وضعیت شفاف پارکینگ
+            </span>
+            <span
+              dir="ltr"
+              className="text-[10px] font-semibold tracking-wide bg-amber-900/10 text-amber-950 border border-amber-400/60 px-2 py-0.5 rounded-full font-mono"
+            >
+              No-Start Policy
             </span>
           </div>
           <p className="text-xs text-amber-900/90 leading-relaxed">{label}</p>
@@ -268,10 +289,15 @@ export const EngineAudioPlayer: React.FC<EngineAudioPlayerProps> = ({
     return `00:${String(s).padStart(2, '0')}`;
   };
 
+  const waveformBars =
+    audioSource && audioSource.waveformBars.length > 0
+      ? audioSource.waveformBars
+      : FALLBACK_WAVEFORM_BARS;
+
   const progressPct = Math.min(100, Math.max(0, (elapsedSec / safeDuration) * 100));
   const activeBarIdx = Math.min(
-    WAVEFORM_BARS.length - 1,
-    Math.floor((progressPct / 100) * WAVEFORM_BARS.length)
+    waveformBars.length - 1,
+    Math.floor((progressPct / 100) * waveformBars.length)
   );
 
   return (
@@ -299,9 +325,17 @@ export const EngineAudioPlayer: React.FC<EngineAudioPlayerProps> = ({
             <div className="text-[11px] text-slate-300 leading-relaxed">{label}</div>
           </div>
         </div>
-        <span className="text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full shrink-0">
-          ضبط‌شده در محل
-        </span>
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          <span
+            dir="ltr"
+            className="text-[10px] font-semibold tracking-wide bg-slate-800 text-slate-200 border border-slate-700 px-2.5 py-0.5 rounded-full font-mono"
+          >
+            {`Cold Start • ${safeDuration}s WAV`}
+          </span>
+          <span className="text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
+            ضبط‌شده در محل
+          </span>
+        </div>
       </div>
 
       <div className="grid grid-cols-[auto_1fr_auto] sm:grid-cols-[auto_1fr_auto_auto] items-center gap-x-3 gap-y-2">
@@ -335,23 +369,23 @@ export const EngineAudioPlayer: React.FC<EngineAudioPlayerProps> = ({
           className="min-w-0 space-y-2 cursor-pointer select-none group py-1 touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-lg"
         >
           <div
-            className="flex items-end justify-between gap-[2px] sm:gap-[5px] h-9 px-0.5"
+            className="flex items-end justify-between gap-[2px] sm:gap-[3px] h-9 px-0.5"
             aria-hidden="true"
           >
-            {WAVEFORM_BARS.map((height, idx) => {
-              const barPct = ((idx + 0.5) / WAVEFORM_BARS.length) * 100;
+            {waveformBars.map((height, idx) => {
+              const barPct = ((idx + 0.5) / waveformBars.length) * 100;
               const isPassed = barPct <= progressPct;
               const distFromPlayhead = Math.abs(idx - activeBarIdx);
               const pulse =
                 isPlaying && distFromPlayhead <= 3
                   ? Math.round(Math.sin(elapsedSec * 14 + idx * 0.8) * 10)
                   : 0;
-              const barH = Math.max(18, Math.min(100, height + pulse));
+              const barH = Math.max(14, Math.min(100, height + pulse));
               return (
                 <div
                   key={idx}
                   style={{ height: `${barH}%` }}
-                  className={`flex-1 max-w-[8px] rounded-full transition-colors duration-100 ${
+                  className={`flex-1 max-w-[6px] rounded-full transition-colors duration-100 ${
                     idx % 2 === 1 ? 'hidden sm:block' : ''
                   } ${
                     isPassed

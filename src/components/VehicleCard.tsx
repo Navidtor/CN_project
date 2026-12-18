@@ -82,13 +82,35 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({ vehicle }) => {
       <div className="p-4 flex-1 flex flex-col justify-between gap-3">
         <div className="space-y-2">
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
+            <h3 className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug min-w-0">
               {vehicle.model}
             </h3>
             <span className="shrink-0 text-xs font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
               مدل {toPersianDigits(vehicle.year)}
             </span>
           </div>
+
+          {(vehicle.lotCode || vehicle.trimBadgeEn) && (
+            <div className="flex items-center gap-1.5 min-w-0">
+              {vehicle.lotCode && (
+                <span
+                  dir="ltr"
+                  className="shrink-0 font-mono text-[10px] font-bold bg-slate-900 text-amber-300 px-2 py-0.5 rounded-md tracking-tight"
+                >
+                  Lot #{vehicle.lotCode}
+                </span>
+              )}
+              {vehicle.trimBadgeEn && (
+                <span
+                  dir="ltr"
+                  title={vehicle.trimBadgeEn}
+                  className="min-w-0 truncate text-[11px] font-medium text-slate-500 bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded-md"
+                >
+                  {vehicle.trimBadgeEn}
+                </span>
+              )}
+            </div>
+          )}
 
           <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
             {vehicle.teaserSummary}

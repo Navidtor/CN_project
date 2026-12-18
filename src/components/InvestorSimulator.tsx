@@ -13,12 +13,12 @@ import { formatMillionToman, formatToman, toPersianDigits } from '../utils/forma
 import { calculateInvestorEconomics } from '../utils/pricing';
 
 const DEFAULT_INPUTS: InvestorInputs = {
-  travelCostC: 600_000,
+  travelCostC: 1_800_000,
   monthlyVehiclesM: 50,
   avgBuyersPerReportK: 8,
   vipSubscribersS: 15,
-  docCostPerVehicleE: 150_000,
-  extraMonthlyRevenueR: 15_000_000,
+  docCostPerVehicleE: 450_000,
+  extraMonthlyRevenueR: 45_000_000,
 };
 
 export const InvestorSimulator: React.FC = () => {
@@ -84,7 +84,7 @@ export const InvestorSimulator: React.FC = () => {
           <span className="text-xs text-slate-400">سناریوی مقیاس‌پذیری:</span>
           <button
             type="button"
-            onClick={() => applyScalePreset(50, 15, 15_000_000)}
+            onClick={() => applyScalePreset(50, 15, 45_000_000)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
               inputs.monthlyVehiclesM === 50
                 ? 'bg-amber-500 text-slate-950 border-amber-400'
@@ -95,7 +95,7 @@ export const InvestorSimulator: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => applyScalePreset(250, 40, 45_000_000)}
+            onClick={() => applyScalePreset(250, 40, 135_000_000)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
               inputs.monthlyVehiclesM === 250
                 ? 'bg-amber-500 text-slate-950 border-amber-400'
@@ -106,7 +106,7 @@ export const InvestorSimulator: React.FC = () => {
           </button>
           <button
             type="button"
-            onClick={() => applyScalePreset(1000, 100, 150_000_000)}
+            onClick={() => applyScalePreset(1000, 100, 450_000_000)}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer transition-colors ${
               inputs.monthlyVehiclesM === 1000
                 ? 'bg-amber-500 text-slate-950 border-amber-400'
@@ -137,9 +137,9 @@ export const InvestorSimulator: React.FC = () => {
             </div>
             <input
               type="range"
-              min={300_000}
-              max={1_500_000}
-              step={50_000}
+              min={800_000}
+              max={4_000_000}
+              step={100_000}
               value={inputs.travelCostC}
               onChange={(e) =>
                 setInputs((p) => ({ ...p, travelCostC: Number(e.target.value) }))
@@ -147,7 +147,7 @@ export const InvestorSimulator: React.FC = () => {
               className="w-full didban-range cursor-pointer"
             />
             <div className="flex items-center justify-between text-[11px] text-slate-500">
-              <span>۳۰۰ هزار</span>
+              <span>۸۰۰ هزار</span>
               {inputs.travelCostC === state.travelCostC ? (
                 <span className="text-emerald-700 font-bold">فعال در ویترین فعلی ✓</span>
               ) : (
@@ -159,7 +159,7 @@ export const InvestorSimulator: React.FC = () => {
                   اعمال روی قیمت‌گذاری زنده ویترین
                 </button>
               )}
-              <span>۱.۵ میلیون</span>
+              <span>۴ میلیون</span>
             </div>
           </div>
 
@@ -253,9 +253,9 @@ export const InvestorSimulator: React.FC = () => {
             </div>
             <input
               type="range"
-              min={50_000}
-              max={500_000}
-              step={10_000}
+              min={150_000}
+              max={1_500_000}
+              step={50_000}
               value={inputs.docCostPerVehicleE}
               onChange={(e) =>
                 setInputs((p) => ({ ...p, docCostPerVehicleE: Number(e.target.value) }))
@@ -263,9 +263,9 @@ export const InvestorSimulator: React.FC = () => {
               className="w-full didban-range cursor-pointer"
             />
             <div className="flex justify-between text-[11px] text-slate-500">
-              <span>۵۰ هزار</span>
-              <span>۲۵۰ هزار</span>
-              <span>۵۰۰ هزار</span>
+              <span>۱۵۰ هزار</span>
+              <span>۸۰۰ هزار</span>
+              <span>۱.۵ میلیون</span>
             </div>
           </div>
 
@@ -282,8 +282,8 @@ export const InvestorSimulator: React.FC = () => {
             <input
               type="range"
               min={0}
-              max={200_000_000}
-              step={2_500_000}
+              max={600_000_000}
+              step={5_000_000}
               value={inputs.extraMonthlyRevenueR}
               onChange={(e) =>
                 setInputs((p) => ({ ...p, extraMonthlyRevenueR: Number(e.target.value) }))
@@ -292,8 +292,8 @@ export const InvestorSimulator: React.FC = () => {
             />
             <div className="flex justify-between text-[11px] text-slate-500">
               <span>۰</span>
-              <span>۱۰۰ میلیون</span>
-              <span>۲۰۰ میلیون</span>
+              <span>۳۰۰ میلیون</span>
+              <span>۶۰۰ میلیون</span>
             </div>
           </div>
         </div>

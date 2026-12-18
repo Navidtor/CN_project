@@ -72,9 +72,17 @@ export const WinningBidsView: React.FC = () => {
       {/* Header Banner */}
       <section className="rounded-3xl bg-slate-900 text-white p-5 sm:p-6 shadow-md border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-bold px-3 py-1 rounded-full">
-            <Database className="w-3.5 h-3.5" />
-            <span>لایه ۳ قیف درآمدی • انحصار دیتای مزایده</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-bold px-3 py-1 rounded-full">
+              <Database className="w-3.5 h-3.5" />
+              <span>لایه ۳ قیف درآمدی • انحصار دیتای مزایده</span>
+            </div>
+            <span
+              dir="ltr"
+              className="inline-flex items-center font-mono text-[11px] font-bold bg-white/10 text-slate-200 border border-white/15 px-2.5 py-1 rounded-full tracking-tight"
+            >
+              VIP Archive
+            </span>
           </div>
           <h1 className="text-lg sm:text-2xl font-extrabold">
             بانک اطلاعات «قیمت‌های برنده شده قبلی»

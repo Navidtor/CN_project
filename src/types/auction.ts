@@ -2,6 +2,14 @@ export type AuctionType = 'governmental' | 'insurance' | 'impounded' | 'setad';
 
 export type EngineSoundStatus = 'recorded' | 'no_permission';
 
+export type EngineAudioProfile =
+  | 'tu5_smooth'
+  | 'xu7p_utility'
+  | 'ef7_quick'
+  | 'tu5_hatch'
+  | 'm13_jumpstart'
+  | 'tu5p_modern';
+
 export type TabKey = 'home' | 'archive' | 'resale' | 'admin' | 'profile';
 
 export type PartAvailability = 'present' | 'missing' | 'unverified';
@@ -70,6 +78,8 @@ export interface VehicleReport {
   auctionTitle: string;
   auctionType: AuctionType;
   model: string;
+  trimBadgeEn?: string;
+  lotCode?: string;
   year: number;
   color: string;
   basePrice: number;
@@ -87,6 +97,8 @@ export interface VehicleReport {
   engineSoundStatus: EngineSoundStatus;
   engineSoundLabel: string;
   engineSoundDurationSec: number;
+  engineAudioProfile?: EngineAudioProfile;
+  engineSoundUrl?: string;
   insuranceChecklist?: InsuranceChecklist;
   impoundSetadChecklist?: ImpoundSetadChecklist;
   governmentalChecklist?: GovernmentalChecklist;
