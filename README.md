@@ -1,14 +1,15 @@
 # دیدبان مزایده (Didban Mozayedeh)
 
 RTL Persian web platform for visual and technical documentation of auctioned vehicles, built with React 19, TypeScript, Vite, and Tailwind CSS.
-https://didban-mozayedeh-5gvges.heyweb.page/
+
+**Live Demo:** https://didban-mozayedeh-5gvges.heyweb.page/
 
 ## Features
 
-- **Auction Showcase & Packs**: Browse and filter governmental, insurance, impounded, and Setad vehicles, with single-report, bundle, and VIP unlock flows.
-- **Visual & Audio Reports**: Watermarked multi-angle vehicle galleries, missing-parts checklists, and synthesized WAV engine sound profiles.
+- **Auction Showcase & Packs**: 4 auction packs (governmental, insurance, impounded, Setad) and 12 vehicles with filtering, sorting, and single/pack/VIP unlock flows.
+- **Visual & Audio Reports**: 24 local multi-angle vehicle photos with dynamic watermarks, missing-parts checklists, and 6 synthesized WAV engine sound profiles.
 - **Investor & Resale Tools**: Unit-economics/ROI simulator, Winning Bids Archive (VIP), Resale Showcase, and Layer 4/5 service requests.
-- **Admin & Persistence**: Local state store with catalog updates, vehicle conversion to resale, and end-to-end Vitest + Node logic test suites.
+- **Admin & Persistence**: Local state persistence with catalog migrations, resale conversion, and automated UI (Vitest) + domain logic (`node --test`) test suites.
 
 ## Prerequisites
 

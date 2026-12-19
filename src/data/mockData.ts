@@ -176,8 +176,8 @@ export function createSeedVehicles(baseMs: number = Date.now()): VehicleReport[]
         {
           id: 'p-ari-1',
           url: '/cars/pickup-truck.jpg',
-          angleLabel: 'ردیف خودروهای خدماتی در توقفگاه برق',
-          caption: 'محل نگهداری خودرو در ردیف مسقف انبار برق — مستندات موتور دوگانه‌سوز آریسان در اسلاید بعد',
+          angleLabel: 'نمای جلو و اتاق بار',
+          caption: 'نمای کلی وانت آریسان ۲ در توقفگاه اداره برق — بدنه بدون ضربه سنگین مشهود، کفی گالوانیزه سالم',
         },
         {
           id: 'p-ari-2',
@@ -337,14 +337,14 @@ export function createSeedVehicles(baseMs: number = Date.now()): VehicleReport[]
         {
           id: 'p-dena-3',
           url: '/cars/engine-damaged-front.jpg',
-          angleLabel: 'جزئیات سینی، چراغ و دماغه راست',
-          caption: 'نمای نزدیک شکستگی چراغ، سپر و خمیدگی سینی جلو سمت شاگرد',
+          angleLabel: 'محفظه موتور و سینی جلو',
+          caption: 'خمیدگی سینی و پایه رادیاتور سمت شاگرد؛ بلوک موتور و منیفولد ظاهراً بدون شکستگی',
         },
         {
           id: 'p-dena-4',
-          url: '/cars/engine-bay.jpg',
-          angleLabel: 'پوسته موتور و متعلقات زیر کاپوت',
-          caption: 'بلوک موتور و منیفولد در بازدید زیر کاپوت بدون شکستگی مشهود',
+          url: '/cars/tire-wheel.jpg',
+          angleLabel: 'رینگ و جلوبندی سمت ضربه',
+          caption: 'بررسی ظاهری وضعیت چرخ جلو و فاصله گلگیر',
         },
       ],
       engineSoundStatus: 'no_permission',
