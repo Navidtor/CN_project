@@ -417,6 +417,80 @@ function resolveProfileConfig(profile?: EngineAudioProfile): EngineProfileConfig
   return ENGINE_PROFILES.tu5_smooth;
 }
 
+export type EngineAudioPhaseId = 'prime' | 'crank' | 'idle' | 'rev';
+
+export interface EngineAudioPhase {
+  id: EngineAudioPhaseId;
+  labelFa: string;
+  startSec: number;
+  endSec: number;
+  peakMarkersSec: number[];
+}
+
+export function getEngineAudioPhases(
+  durationSec: number = DEFAULT_ENGINE_SOUND_DURATION_SEC,
+  profile: EngineAudioProfile = 'tu5_smooth'
+): EngineAudioPhase[] {
+  const safeDuration = Math.max(
+    1,
+    Number.isFinite(durationSec) ? durationSec : DEFAULT_ENGINE_SOUND_DURATION_SEC
+  );
+  const cfg = resolveProfileConfig(profile);
+
+  const timeScale = safeDuration < 5 ? safeDuration / 5 : 1;
+  const primeEnd = 0.22 * timeScale;
+  const crankStart = primeEnd;
+  const crankDur = Math.min(cfg.crankDurationSec * timeScale, safeDuration * 0.42);
+  const crankEnd = crankStart + crankDur;
+
+  const revScale = safeDuration >= 12 ? 1 : safeDuration / 15;
+  const rawRev1Start =
+    safeDuration >= 12 ? cfg.rev1StartSec : Math.max(crankEnd + 1.0, cfg.rev1StartSec * revScale);
+  const rev1Start = Math.min(safeDuration, rawRev1Start);
+  const rev1PeakOffset = cfg.rev1PeakOffsetSec * (safeDuration >= 12 ? 1 : revScale);
+  const rev1Dur = cfg.rev1DurSec * (safeDuration >= 12 ? 1 : revScale);
+  const rev2Start =
+    safeDuration >= 12
+      ? cfg.rev2StartSec
+      : Math.max(rev1Start + rev1Dur + 0.6, cfg.rev2StartSec * revScale);
+  const rev2PeakOffset = cfg.rev2PeakOffsetSec * (safeDuration >= 12 ? 1 : revScale);
+
+  const peakMarkersSec = [rev1Start + rev1PeakOffset, rev2Start + rev2PeakOffset].filter(
+    (t) => t >= rev1Start && t <= safeDuration
+  );
+
+  return [
+    {
+      id: 'prime',
+      labelFa: 'پرایم / رله',
+      startSec: 0,
+      endSec: primeEnd,
+      peakMarkersSec: [],
+    },
+    {
+      id: 'crank',
+      labelFa: 'استارت سرد',
+      startSec: crankStart,
+      endSec: crankEnd,
+      peakMarkersSec: [],
+    },
+    {
+      id: 'idle',
+      labelFa: 'دور آرام',
+      startSec: crankEnd,
+      endSec: rev1Start,
+      peakMarkersSec: [],
+    },
+    {
+      id: 'rev',
+      labelFa: 'گازدهی (×۲)',
+      startSec: rev1Start,
+      endSec: safeDuration,
+      peakMarkersSec,
+    },
+  ];
+}
+
 export function synthesizeEngineWavBuffer(
   durationSec: number = DEFAULT_ENGINE_SOUND_DURATION_SEC,
   sampleRate: number = DEFAULT_ENGINE_SAMPLE_RATE,

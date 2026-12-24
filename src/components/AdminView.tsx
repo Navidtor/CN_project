@@ -3,11 +3,16 @@ import {
   Camera,
   CheckCircle2,
   ClipboardPlus,
+  Landmark,
+  ParkingSquare,
   Plus,
   RotateCcw,
+  Scale,
+  ShieldAlert,
   Trash2,
   TrendingUp,
   Upload,
+  XCircle,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import type {
@@ -19,6 +24,7 @@ import type {
 } from '../types/auction';
 import {
   AUCTION_TYPE_META,
+  type AuctionIconName,
   formatMillionToman,
   formatToman,
   normalizeDigitsToEnglish,
@@ -33,6 +39,16 @@ const PRESET_PARKING_PHOTOS: Array<{ label: string; url: string }> = [
   { label: 'کابین و داشبورد', url: '/cars/cabin-interior.jpg' },
   { label: 'لاستیک و رینگ', url: '/cars/tire-wheel.jpg' },
 ];
+
+const AUCTION_ICONS: Record<AuctionIconName, React.FC<{ className?: string }>> = {
+  Landmark,
+  ShieldAlert,
+  ParkingSquare,
+  Scale,
+};
+
+const INPUT_CLASS =
+  'w-full min-h-12 px-3 rounded-xl bg-[var(--surface-z0)] border border-[var(--border-z2)] text-base sm:text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--cta-ochre)]';
 
 export const AdminView: React.FC = () => {
   const { state, addFieldVehicle, deleteVehicle, openVehicleDetail, resetDemoData, showToast } =
@@ -301,17 +317,20 @@ export const AdminView: React.FC = () => {
     setInspectorNote('');
   };
 
+  const basePricePreview = Number(normalizeDigitsToEnglish(basePrice)) || 0;
+  const depositPreview = Number(normalizeDigitsToEnglish(depositAmount)) || 0;
+
   return (
     <div className="space-y-5">
       {/* Top Sub-Navigation Switch */}
-      <div className="grid grid-cols-2 gap-2.5 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+      <div className="surface-z2 grid grid-cols-2 gap-2.5 p-2 rounded-2xl">
         <button
           type="button"
           onClick={() => setSubTab('field')}
-          className={`py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+          className={`py-3 px-3 min-h-[44px] rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-colors duration-[var(--duration-micro)] ease-[var(--ease-snappy)] cursor-pointer ${
             subTab === 'field'
-              ? 'bg-slate-900 text-amber-400 shadow'
-              : 'text-slate-600 hover:bg-slate-100'
+              ? 'bg-[var(--surface-chrome)] text-[var(--vip-gold)] shadow-sm'
+              : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-z0)] hover:text-[var(--ink-primary)]'
           }`}
         >
           <ClipboardPlus className="w-4 h-4 shrink-0" />
@@ -321,10 +340,10 @@ export const AdminView: React.FC = () => {
         <button
           type="button"
           onClick={() => setSubTab('investor')}
-          className={`py-3 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+          className={`py-3 px-3 min-h-[44px] rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-colors duration-[var(--duration-micro)] ease-[var(--ease-snappy)] cursor-pointer ${
             subTab === 'investor'
-              ? 'bg-slate-900 text-amber-400 shadow'
-              : 'text-slate-600 hover:bg-slate-100'
+              ? 'bg-[var(--surface-chrome)] text-[var(--vip-gold)] shadow-sm'
+              : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-z0)] hover:text-[var(--ink-primary)]'
           }`}
         >
           <TrendingUp className="w-4 h-4 shrink-0" />
@@ -337,12 +356,12 @@ export const AdminView: React.FC = () => {
       ) : (
         <div className="space-y-5">
           {/* Field Mode Banner */}
-          <section className="rounded-3xl bg-slate-900 text-white p-5 shadow-md border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <section className="surface-dark hero-specular rounded-3xl bg-[var(--surface-z2)] text-[var(--ink-primary)] p-5 shadow-[var(--shadow-z2)] border border-[var(--border-z2)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div className="text-xs font-bold text-amber-400">
+              <div className="text-xs font-bold text-[var(--vip-gold)]">
                 Admin Field Mode • بهینه برای کار با یک دست در پارکینگ
               </div>
-              <h1 className="text-lg sm:text-xl font-extrabold mt-1">
+              <h1 className="text-lg sm:text-xl font-extrabold mt-1 text-[var(--ink-primary)]">
                 ثبت سریع خودرو و انتشار فوری در ویترین
               </h1>
             </div>
@@ -350,7 +369,7 @@ export const AdminView: React.FC = () => {
             <button
               type="button"
               onClick={resetDemoData}
-              className="self-start sm:self-auto inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl border border-slate-700 cursor-pointer"
+              className="self-start sm:self-auto inline-flex items-center gap-1.5 bg-[var(--surface-z0)] hover:bg-white/10 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] text-xs font-bold px-3.5 min-h-[40px] py-2 rounded-xl border border-[var(--border-z2)] cursor-pointer transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>بازنشانی داده‌های اولیه</span>
@@ -358,15 +377,15 @@ export const AdminView: React.FC = () => {
           </section>
 
           {lastPublishedId && (
-            <div className="bg-emerald-50 border border-emerald-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-900">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+            <div className="bg-[var(--ok-bg)] border border-[var(--ok-ink)]/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[var(--ok-ink)]">
+                <CheckCircle2 className="w-5 h-5 shrink-0" />
                 <span>گزارش خودروی جدید با موفقیت در ویترین اصلی منتشر و ذخیره شد!</span>
               </div>
               <button
                 type="button"
                 onClick={() => openVehicleDetail(lastPublishedId)}
-                className="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer"
+                className="bg-[var(--ok-ink)] hover:brightness-110 text-[var(--on-brand)] text-xs font-bold px-4 min-h-[40px] py-2 rounded-xl cursor-pointer transition-all"
               >
                 مشاهده صفحه خودرو
               </button>
@@ -376,29 +395,32 @@ export const AdminView: React.FC = () => {
           {/* One-handed Field Form */}
           <form
             onSubmit={handlePublish}
-            className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm space-y-5"
+            className="surface-z2 rounded-3xl p-4 sm:p-6 space-y-5"
           >
-            {/* 1. Large Auction Type Selector */}
+            {/* 1. Large CVD-Safe Auction Type Selector */}
             <div className="space-y-2">
-              <label className="block text-xs sm:text-sm font-extrabold text-slate-900">
+              <label className="block text-xs sm:text-sm font-extrabold text-[var(--ink-primary)]">
                 ۱. انتخاب منبع مزایده
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {(Object.keys(AUCTION_TYPE_META) as AuctionType[]).map((t) => {
                   const meta = AUCTION_TYPE_META[t];
+                  const Icon = AUCTION_ICONS[meta.iconName];
                   const active = auctionType === t;
                   return (
                     <button
                       key={t}
                       type="button"
                       onClick={() => handleAuctionTypeClick(t)}
-                      className={`min-h-12 px-3 py-2.5 rounded-2xl border-2 text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+                      aria-pressed={active}
+                      className={`min-h-12 px-3 py-2.5 border text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition-all duration-[var(--duration-micro)] ease-[var(--ease-snappy)] cursor-pointer ${
                         active
-                          ? `${meta.badgeClass} border-slate-900 ring-2 ring-amber-400`
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          ? `${meta.badgeClass} ring-2 ring-[var(--cta-ochre)] shadow-sm`
+                          : 'rounded-2xl bg-[var(--surface-z0)] text-[var(--ink-secondary)] border-[var(--border-z2)] hover:text-[var(--ink-primary)]'
                       }`}
                     >
-                      {meta.shortLabel}
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>{meta.shortLabel}</span>
                     </button>
                   );
                 })}
@@ -408,13 +430,13 @@ export const AdminView: React.FC = () => {
             {/* 2. Target Auction Bundle + Basic Vehicle Info */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-[var(--ink-secondary)] mb-1">
                   مزایده مرجع (یا ثبت مزایده جدید)
                 </label>
                 <select
                   value={selectedAuctionId}
                   onChange={(e) => handleAuctionSelectionChange(e.target.value)}
-                  className="w-full min-h-12 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-semibold"
+                  className={`${INPUT_CLASS} font-semibold`}
                 >
                   <option value="custom">ایجاد مزایده جدید با عنوان دلخواه</option>
                   {state.auctions.map((auc) => (
@@ -427,7 +449,7 @@ export const AdminView: React.FC = () => {
 
               {selectedAuctionId === 'custom' && (
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                  <label className="block text-xs font-bold text-[var(--ink-secondary)] mb-1">
                     عنوان مزایده جدید
                   </label>
                   <input
@@ -435,13 +457,13 @@ export const AdminView: React.FC = () => {
                     required
                     value={customAuctionTitle}
                     onChange={(e) => setCustomAuctionTitle(e.target.value)}
-                    className="w-full min-h-12 px-3 rounded-xl border border-slate-300 text-xs sm:text-sm"
+                    className={INPUT_CLASS}
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-[var(--ink-secondary)] mb-1">
                   مدل و تیپ خودرو *
                 </label>
                 <input
@@ -450,35 +472,39 @@ export const AdminView: React.FC = () => {
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
                   placeholder="مثلاً: پژو ۲۰۷ دنده‌ای سقف شیشه‌ای"
-                  className="w-full min-h-12 px-3 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className={`${INPUT_CLASS} font-semibold`}
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">سال ساخت</label>
+                  <label className="block text-xs font-bold text-[var(--ink-secondary)] mb-1">
+                    سال ساخت
+                  </label>
                   <input
                     type="number"
                     required
                     value={year}
                     onChange={(e) => setYear(e.target.value)}
-                    className="w-full min-h-12 px-3 rounded-xl border border-slate-300 text-sm font-bold"
+                    className={`${INPUT_CLASS} font-bold num-stable`}
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">رنگ</label>
+                  <label className="block text-xs font-bold text-[var(--ink-secondary)] mb-1">
+                    رنگ
+                  </label>
                   <input
                     type="text"
                     required
                     value={color}
                     onChange={(e) => setColor(e.target.value)}
-                    className="w-full min-h-12 px-3 rounded-xl border border-slate-300 text-sm"
+                    className={INPUT_CLASS}
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-[var(--ink-secondary)] mb-1">
                   قیمت پایه مزایده (تومان)
                 </label>
                 <input
@@ -486,15 +512,15 @@ export const AdminView: React.FC = () => {
                   required
                   value={basePrice}
                   onChange={(e) => setBasePrice(e.target.value)}
-                  className="w-full min-h-12 px-3 rounded-xl border border-slate-300 text-sm font-extrabold"
+                  className={`${INPUT_CLASS} font-extrabold num-stable`}
                 />
-                <div className="text-[11px] text-amber-800 font-semibold mt-1">
-                  معادل: {formatMillionToman(Number(normalizeDigitsToEnglish(basePrice)) || 0)}
+                <div className="text-[11px] text-[var(--cta-text-link)] font-semibold mt-1 num-stable">
+                  معادل: {formatMillionToman(basePricePreview)}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-[var(--ink-secondary)] mb-1">
                   مبلغ سپرده شرکت (تومان)
                 </label>
                 <input
@@ -502,47 +528,53 @@ export const AdminView: React.FC = () => {
                   required
                   value={depositAmount}
                   onChange={(e) => setDepositAmount(e.target.value)}
-                  className="w-full min-h-12 px-3 rounded-xl border border-slate-300 text-sm font-bold"
+                  className={`${INPUT_CLASS} font-bold num-stable`}
                 />
-                <div className="text-[11px] text-slate-500 mt-1">
-                  معادل: {formatMillionToman(Number(normalizeDigitsToEnglish(depositAmount)) || 0)}
+                <div className="text-[11px] text-[var(--ink-muted)] mt-1 num-stable">
+                  معادل: {formatMillionToman(depositPreview)}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">نام پارکینگ</label>
+                <label className="block text-xs font-bold text-[var(--ink-secondary)] mb-1">
+                  نام پارکینگ
+                </label>
                 <input
                   type="text"
                   required
                   value={parkingName}
                   onChange={(e) => setParkingName(e.target.value)}
-                  className="w-full min-h-12 px-3 rounded-xl border border-slate-300 text-xs sm:text-sm"
+                  className={INPUT_CLASS}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">آدرس پارکینگ</label>
+                <label className="block text-xs font-bold text-[var(--ink-secondary)] mb-1">
+                  آدرس پارکینگ
+                </label>
                 <input
                   type="text"
                   required
                   value={parkingAddress}
                   onChange={(e) => setParkingAddress(e.target.value)}
-                  className="w-full min-h-12 px-3 rounded-xl border border-slate-300 text-xs sm:text-sm"
+                  className={INPUT_CLASS}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">ساعت بازدید</label>
+                <label className="block text-xs font-bold text-[var(--ink-secondary)] mb-1">
+                  ساعت بازدید
+                </label>
                 <input
                   type="text"
                   value={visitingHours}
                   onChange={(e) => setVisitingHours(e.target.value)}
-                  className="w-full min-h-12 px-3 rounded-xl border border-slate-300 text-xs sm:text-sm"
+                  className={INPUT_CLASS}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
+                <label className="block text-xs font-bold text-[var(--ink-secondary)] mb-1">
                   مهلت باقی‌مانده (ساعت)
                 </label>
                 <input
@@ -551,24 +583,25 @@ export const AdminView: React.FC = () => {
                   max={720}
                   value={deadlineHours}
                   onChange={(e) => setDeadlineHours(e.target.value)}
-                  className="w-full min-h-12 px-3 rounded-xl border border-slate-300 text-sm font-bold"
+                  className={`${INPUT_CLASS} font-bold num-stable`}
                 />
               </div>
             </div>
 
             {/* 3. Engine Start Permission Toggle */}
-            <div className="space-y-2 pt-2 border-t border-slate-100">
-              <label className="block text-xs sm:text-sm font-extrabold text-slate-900">
+            <div className="space-y-2 pt-2 border-t border-[var(--border-z2)]">
+              <label className="block text-xs sm:text-sm font-extrabold text-[var(--ink-primary)]">
                 ۲. وضعیت ضبط صدای موتور در پارکینگ
               </label>
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setEngineSoundStatus('recorded')}
-                  className={`min-h-12 px-3 rounded-2xl border-2 text-xs font-bold cursor-pointer ${
+                  aria-pressed={engineSoundStatus === 'recorded'}
+                  className={`min-h-12 px-3 rounded-2xl border-2 text-xs font-bold cursor-pointer transition-colors ${
                     engineSoundStatus === 'recorded'
-                      ? 'bg-emerald-100 text-emerald-900 border-emerald-500'
-                      : 'bg-slate-50 text-slate-600 border-slate-200'
+                      ? 'bg-[var(--ok-bg)] text-[var(--ok-ink)] border-[var(--ok-ink)]/50'
+                      : 'bg-[var(--surface-z0)] text-[var(--ink-secondary)] border-[var(--border-z2)]'
                   }`}
                 >
                   صدای ۱۵ ثانیه‌ای ضبط شد
@@ -576,10 +609,11 @@ export const AdminView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEngineSoundStatus('no_permission')}
-                  className={`min-h-12 px-3 rounded-2xl border-2 text-xs font-bold cursor-pointer ${
+                  aria-pressed={engineSoundStatus === 'no_permission'}
+                  className={`min-h-12 px-3 rounded-2xl border-2 text-xs font-bold cursor-pointer transition-colors ${
                     engineSoundStatus === 'no_permission'
-                      ? 'bg-amber-100 text-amber-950 border-amber-500'
-                      : 'bg-slate-50 text-slate-600 border-slate-200'
+                      ? 'bg-[var(--warn-bg)] text-[var(--warn-ink)] border-[var(--warn-ink)]/50'
+                      : 'bg-[var(--surface-z0)] text-[var(--ink-secondary)] border-[var(--border-z2)]'
                   }`}
                 >
                   عدم مجوز استارت در پارکینگ
@@ -588,8 +622,8 @@ export const AdminView: React.FC = () => {
             </div>
 
             {/* 4. Quick 1-Tap Missing Parts Checklist */}
-            <div className="space-y-2.5 pt-2 border-t border-slate-100">
-              <label className="block text-xs sm:text-sm font-extrabold text-slate-900">
+            <div className="space-y-2.5 pt-2 border-t border-[var(--border-z2)]">
+              <label className="block text-xs sm:text-sm font-extrabold text-[var(--ink-primary)]">
                 ۳. تیک‌زدن سریع قطعات کسری (یک لمس در پارکینگ)
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -609,14 +643,27 @@ export const AdminView: React.FC = () => {
                       key={item.key}
                       type="button"
                       onClick={() => togglePart(item.key)}
-                      className={`min-h-11 px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between cursor-pointer transition-colors ${
+                      aria-pressed={isMissing}
+                      className={`min-h-11 px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between gap-1.5 cursor-pointer transition-colors ${
                         isMissing
-                          ? 'bg-rose-100 text-rose-900 border-rose-400'
-                          : 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                          ? 'bg-[var(--auc-ins-bg)] text-[var(--auc-ins-fg)] border-[var(--auc-ins-dot)]/55'
+                          : 'bg-[var(--ok-bg)] text-[var(--ok-ink)] border-[var(--ok-ink)]/30'
                       }`}
                     >
                       <span>{item.label}</span>
-                      <span>{isMissing ? 'کسری ✕' : 'موجود ✓'}</span>
+                      <span className="inline-flex items-center gap-1 shrink-0">
+                        {isMissing ? (
+                          <>
+                            <span>کسری</span>
+                            <XCircle className="w-3.5 h-3.5" />
+                          </>
+                        ) : (
+                          <>
+                            <span>موجود</span>
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                          </>
+                        )}
+                      </span>
                     </button>
                   );
                 })}
@@ -630,7 +677,7 @@ export const AdminView: React.FC = () => {
                     value={chassisVisual}
                     onChange={(e) => setChassisVisual(e.target.value)}
                     placeholder="وضعیت ظاهری شاسی و ستون‌ها"
-                    className="px-3 py-2.5 rounded-xl border border-slate-300 text-xs"
+                    className={INPUT_CLASS}
                   />
                   <select
                     value={plateEligibility}
@@ -639,17 +686,17 @@ export const AdminView: React.FC = () => {
                         e.target.value as 'قابل شماره‌گذاری' | 'اوراقی (بدون شماره‌گذاری)'
                       )
                     }
-                    className="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"
+                    className={`${INPUT_CLASS} font-bold`}
                   >
                     <option value="قابل شماره‌گذاری">قابل شماره‌گذاری</option>
                     <option value="اوراقی (بدون شماره‌گذاری)">اوراقی (بدون شماره‌گذاری)</option>
                   </select>
-                  <label className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer">
+                  <label className="flex items-center gap-2 min-h-12 px-3 py-2.5 rounded-xl bg-[var(--surface-z0)] border border-[var(--border-z2)] text-xs font-bold text-[var(--ink-primary)] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={airbagDeployed}
                       onChange={(e) => setAirbagDeployed(e.target.checked)}
-                      className="accent-amber-500"
+                      className="w-4 h-4 accent-[var(--cta-ochre)]"
                     />
                     <span>ایربگ باز شده است</span>
                   </label>
@@ -659,23 +706,23 @@ export const AdminView: React.FC = () => {
               {(auctionType === 'impounded' || auctionType === 'setad') && (
                 <div className="grid grid-cols-2 gap-2.5 pt-2">
                   <div>
-                    <label className="block text-[11px] text-slate-600 mb-1">
+                    <label className="block text-[11px] text-[var(--ink-secondary)] mb-1">
                       مدت خواب تخمینی (ماه)
                     </label>
                     <input
                       type="number"
                       value={idleMonths}
                       onChange={(e) => setIdleMonths(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"
+                      className={`${INPUT_CLASS} font-bold num-stable`}
                     />
                   </div>
                   <div className="flex items-end">
-                    <label className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer">
+                    <label className="w-full min-h-12 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-[var(--surface-z0)] border border-[var(--border-z2)] text-xs font-bold text-[var(--ink-primary)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={hasKey}
                         onChange={(e) => setHasKey(e.target.checked)}
-                        className="accent-amber-500"
+                        className="w-4 h-4 accent-[var(--cta-ochre)]"
                       />
                       <span>سوییچ خودرو موجود است</span>
                     </label>
@@ -690,29 +737,31 @@ export const AdminView: React.FC = () => {
                     value={odometerKm}
                     onChange={(e) => setOdometerKm(e.target.value)}
                     placeholder="کارکرد کیلومترشمار"
-                    className="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold"
+                    className={`${INPUT_CLASS} font-bold num-stable`}
                   />
                   <input
                     type="text"
                     value={rustVisual}
                     onChange={(e) => setRustVisual(e.target.value)}
                     placeholder="وضعیت پوسیدگی ظاهری"
-                    className="px-3 py-2.5 rounded-xl border border-slate-300 text-xs"
+                    className={INPUT_CLASS}
                   />
                 </div>
               )}
             </div>
 
             {/* 5. Photo Capture / Upload with Live Previews */}
-            <div className="space-y-3 pt-2 border-t border-slate-100">
+            <div className="space-y-3 pt-2 border-t border-[var(--border-z2)]">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                  <Camera className="w-4 h-4 text-amber-600" />
-                  <span>۴. تصاویر خودرو از گوشی یا گالری ({toPersianDigits(photos.length)} عکس)</span>
+                <label className="text-xs sm:text-sm font-extrabold text-[var(--ink-primary)] flex items-center gap-1.5">
+                  <Camera className="w-4 h-4 text-[var(--cta-text-link)]" />
+                  <span className="num-stable">
+                    {`۴. تصاویر خودرو از گوشی یا گالری (${toPersianDigits(photos.length)} عکس)`}
+                  </span>
                 </label>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-amber-400 text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 bg-[var(--surface-chrome)] hover:brightness-110 text-[var(--vip-gold)] text-xs font-bold px-3.5 min-h-[40px] py-2 rounded-xl cursor-pointer">
                     <Camera className="w-4 h-4" />
                     <span>{uploading ? 'در حال فشرده‌سازی...' : 'دوربین پارکینگ'}</span>
                     <input
@@ -723,7 +772,7 @@ export const AdminView: React.FC = () => {
                       className="hidden"
                     />
                   </label>
-                  <label className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 bg-[var(--surface-z0)] hover:bg-[var(--surface-z2)] text-[var(--ink-primary)] border border-[var(--border-z2)] text-xs font-bold px-3.5 min-h-[40px] py-2 rounded-xl cursor-pointer">
                     <Upload className="w-4 h-4" />
                     <span>{uploading ? 'صبر کنید...' : 'انتخاب از گالری / فایل'}</span>
                     <input
@@ -744,7 +793,7 @@ export const AdminView: React.FC = () => {
                     key={preset.label}
                     type="button"
                     onClick={() => handleAddPresetPhoto(preset)}
-                    className="inline-flex items-center gap-1 text-[11px] bg-slate-100 hover:bg-amber-50 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[11px] bg-[var(--surface-z0)] hover:border-[var(--cta-ochre)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] border border-[var(--border-z2)] px-2.5 min-h-[34px] py-1 rounded-lg cursor-pointer transition-colors"
                   >
                     <Plus className="w-3 h-3" />
                     <span>نمونه {preset.label}</span>
@@ -756,13 +805,13 @@ export const AdminView: React.FC = () => {
                 {photos.map((p) => (
                   <div
                     key={p.id}
-                    className="relative rounded-xl overflow-hidden border border-slate-200 aspect-[4/3] bg-slate-100"
+                    className="relative rounded-xl overflow-hidden border border-[var(--border-z2)] aspect-[4/3] bg-[var(--surface-z0)]"
                   >
                     <img src={p.url} alt={p.angleLabel} className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => setPhotos((prev) => prev.filter((item) => item.id !== p.id))}
-                      className="absolute top-1 left-1 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center cursor-pointer"
+                      className="absolute top-1 left-1 w-6 h-6 rounded-full bg-[var(--urgent-bg)] text-[var(--urgent-ink)] flex items-center justify-center cursor-pointer shadow-sm"
                       aria-label="حذف عکس"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -773,7 +822,7 @@ export const AdminView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
+              <label className="block text-xs font-bold text-[var(--ink-secondary)] mb-1">
                 یادداشت ظاهری مستندساز
               </label>
               <textarea
@@ -781,33 +830,33 @@ export const AdminView: React.FC = () => {
                 value={inspectorNote}
                 onChange={(e) => setInspectorNote(e.target.value)}
                 placeholder="توضیح کوتاه وضعیت ظاهری قابل مشاهده در پارکینگ (بدون ادعای کارشناسی فنی/رنگ)..."
-                className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm"
+                className="w-full px-3 py-2.5 rounded-xl bg-[var(--surface-z0)] border border-[var(--border-z2)] text-base sm:text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--cta-ochre)]"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full min-h-13 py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm sm:text-base shadow-md transition-colors cursor-pointer"
+              className="w-full min-h-13 py-3.5 px-4 rounded-2xl bg-[var(--cta-ochre)] hover:brightness-105 text-[var(--cta-ink)] font-extrabold text-sm sm:text-base shadow-sm transition-transform duration-[var(--duration-press)] active:scale-[0.99] cursor-pointer"
             >
               ثبت و انتشار فوری خودرو در لیست اصلی
             </button>
           </form>
 
           {/* Published Vehicles Quick Management */}
-          <section className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
-            <h3 className="text-sm font-extrabold text-slate-900">
-              خودروهای موجود در سیستم ({toPersianDigits(state.vehicles.length)})
+          <section className="surface-z2 rounded-3xl p-4 sm:p-5 space-y-3">
+            <h3 className="text-sm font-extrabold text-[var(--ink-primary)] num-stable">
+              {`خودروهای موجود در سیستم (${toPersianDigits(state.vehicles.length)})`}
             </h3>
             <div className="space-y-2 max-h-64 overflow-y-auto">
               {state.vehicles.map((v) => (
                 <div
                   key={v.id}
-                  className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-2 bg-[var(--surface-z0)] border border-[var(--border-z0)] rounded-xl px-3 py-2 text-xs"
                 >
                   <button
                     type="button"
                     onClick={() => openVehicleDetail(v.id)}
-                    className="font-bold text-slate-800 hover:text-amber-700 text-right cursor-pointer"
+                    className="font-bold text-[var(--ink-primary)] hover:text-[var(--cta-text-link)] text-right cursor-pointer num-stable"
                   >
                     {v.model} ({formatToman(v.basePrice)})
                   </button>
@@ -819,7 +868,7 @@ export const AdminView: React.FC = () => {
                       }
                       deleteVehicle(v.id);
                     }}
-                    className="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg cursor-pointer"
+                    className="text-[var(--auc-ins-fg)] hover:bg-[var(--auc-ins-bg)] p-1.5 rounded-lg cursor-pointer transition-colors"
                     aria-label="حذف گزارش"
                   >
                     <Trash2 className="w-4 h-4" />

@@ -9,7 +9,7 @@
     "typecheck": "tsc -b",
     "preview": "vite preview --host",
     "test": "vitest run",
-    "test:logic": "node --test tests/domain.node.test.ts",
+    "test:logic": "node --test tests/domain.node.test.ts tests/colorSystem.node.test.ts",
     "test:watch": "vitest"
   },
   "dependencies": {

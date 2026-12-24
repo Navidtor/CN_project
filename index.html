@@ -6,7 +6,18 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#0c1c21" />
+    <script>
+      try {
+        var t = localStorage.getItem('didban_ui_theme_v1');
+        if (t === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.dataset.theme = 'dark';
+        } else {
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch (e) {}
+    </script>
     <meta
       name="description"
       content="دیدبان مزایده — پلتفرم هوشمند مستندسازی بصری و اطلاعاتی خودروهای مزایده‌ای (دولتی، بیمه، توقیفی و ستاد اجرایی)"
@@ -20,7 +31,7 @@
     <link rel="manifest" href="/manifest.json" />
     <title>دیدبان مزایده | مستندسازی خودروهای مزایده‌ای</title>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-amber-200 selection:text-slate-900">
+  <body class="bg-[var(--surface-z1)] text-[var(--ink-primary)] antialiased selection:bg-[var(--cta-ochre)]/30 selection:text-[var(--ink-primary)]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

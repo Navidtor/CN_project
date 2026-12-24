@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import App from '../src/App';
+import { EngineAudioPlayer } from '../src/components/EngineAudioPlayer';
 
 async function quickLogin(phone = '09123456789', otp = '1234') {
   const phoneInput = screen.getByPlaceholderText('09123456789');
@@ -15,6 +16,8 @@ async function quickLogin(phone = '09123456789', otp = '1234') {
 describe('Didban Mozayedeh End-to-End UI Flows', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    document.documentElement.classList.remove('dark');
+    delete document.documentElement.dataset.theme;
     window.history.replaceState(null, '', '/');
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
   });
@@ -441,5 +444,169 @@ describe('Didban Mozayedeh End-to-End UI Flows', () => {
     );
     expect(screen.queryByRole('button', { name: /بازگشت به لیست مزایده‌ها/ })).not.toBeInTheDocument();
     expect(screen.getByText(/پکیج کامل مزایده‌ها/)).toBeInTheDocument();
+  });
+
+  it('toggles Daylight and Dark themes, persists didban_ui_theme_v1 without altering app state, and survives resetDemoData', async () => {
+    render(<App />);
+
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(window.localStorage.getItem('didban_ui_theme_v1')).toBeNull();
+
+    // Sign in so didban_mozayedeh_state_v1 is populated in localStorage
+    fireEvent.click(screen.getByRole('button', { name: /ورود سریع/ }));
+    await quickLogin('09123456789', '1234');
+    const stateBeforeToggle = window.localStorage.getItem('didban_mozayedeh_state_v1');
+    expect(stateBeforeToggle).toBeTruthy();
+
+    const themeBtn = screen.getByRole('button', { name: 'تغییر تم روشن و تاریک' });
+    fireEvent.click(themeBtn);
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(window.localStorage.getItem('didban_ui_theme_v1')).toBe('dark');
+    expect(window.localStorage.getItem('didban_mozayedeh_state_v1')).toBe(stateBeforeToggle);
+
+    // Theme preference survives resetDemoData() in ProfileView
+    fireEvent.click(screen.getAllByRole('button', { name: /حساب من/ })[0]);
+    fireEvent.click(screen.getByRole('button', { name: /بازنشانی کامل داده‌ها و وضعیت تست/ }));
+    expect(window.localStorage.getItem('didban_ui_theme_v1')).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+
+    // Toggle back to Daylight
+    fireEvent.click(screen.getByRole('button', { name: 'تغییر تم روشن و تاریک' }));
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(window.localStorage.getItem('didban_ui_theme_v1')).toBe('light');
+  });
+
+  it('seeks EngineAudioPlayer via cold-start phase chips and wires no_permission custom video CTA', async () => {
+    render(<App />);
+
+    // Unlock recorded vehicle (پژو پارس LX موتور TU5)
+    fireEvent.click(screen.getByRole('heading', { name: /پژو پارس LX موتور TU5/ }));
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: /پرداخت .* و باز کردن گزارش/ }));
+    await quickLogin('09123456789', '1234');
+    fireEvent.click(screen.getByRole('button', { name: /پرداخت موفق/ }));
+    expect(await screen.findByText(/پلیر صدای استارت و موتور/)).toBeInTheDocument();
+
+    const seekSlider = screen.getByRole('slider', { name: 'نوار زمان صدای موتور' });
+    fireEvent.click(screen.getByRole('button', { name: /استارت سرد/ }));
+    expect(seekSlider).toHaveAttribute('aria-valuenow', '0.2');
+
+    fireEvent.click(screen.getByRole('button', { name: /دور آرام/ }));
+    expect(seekSlider).toHaveAttribute('aria-valuenow', '1.3');
+
+    fireEvent.click(screen.getByRole('button', { name: /گازدهی \(×۲\)/ }));
+    expect(seekSlider).toHaveAttribute('aria-valuenow', '5.8');
+
+    fireEvent.click(screen.getByRole('button', { name: /پرایم \/ رله/ }));
+    expect(seekSlider).toHaveAttribute('aria-valuenow', '0');
+
+    // Return and unlock no_permission vehicle (سمند LX موتور ملی EF7)
+    fireEvent.click(screen.getByRole('button', { name: /بازگشت به لیست مزایده‌ها/ }));
+    fireEvent.click(screen.getByRole('heading', { name: /سمند LX موتور ملی EF7/ }));
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: /پرداخت .* و باز کردن گزارش/ }));
+    fireEvent.click(screen.getByRole('button', { name: /پرداخت موفق/ }));
+
+    expect(await screen.findByText('عدم مجوز استارت در پارکینگ')).toBeInTheDocument();
+    const customVideoCta = screen.getByRole('button', {
+      name: /درخواست فیلم‌برداری اختصاصی از موتور و پشت آمپر/,
+    });
+    expect(customVideoCta).toBeInTheDocument();
+    fireEvent.click(customVideoCta);
+    expect(screen.getByRole('button', { name: /ثبت سفارش ویدئوی اختصاصی/ })).toBeInTheDocument();
+  });
+
+  it('keeps basePrice unblurred on locked WinningBidsView rows and renders crisp ویژه VIP pills', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /بانک قیمت‌ها \(VIP\)/ }));
+
+    const basePriceLabels = screen.getAllByText('قیمت پایه');
+    expect(basePriceLabels.length).toBeGreaterThan(0);
+    for (const labelEl of basePriceLabels) {
+      expect(labelEl.closest('[class*="blur-"]')).toBeNull();
+      const cardBox = labelEl.parentElement;
+      expect(cardBox).not.toBeNull();
+      expect(cardBox?.closest('[class*="blur-"]')).toBeNull();
+      expect(cardBox?.querySelector('[class*="blur-"]')).toBeNull();
+    }
+
+    const vipPills = screen.getAllByText('ویژه VIP');
+    expect(vipPills.length).toBeGreaterThan(0);
+    for (const pill of vipPills) {
+      expect(pill.closest('[class*="blur-"]')).toBeNull();
+    }
+  });
+
+  it('reveals seller phone inside ResaleShowcaseView button with sibling Divar anti-scam warning outside button', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /فروش فوری برندگان/ }));
+
+    expect(screen.queryByText(/هیچ‌گونه بیعانه‌ای واریز نکنید/)).not.toBeInTheDocument();
+
+    const contactBtn = screen.getAllByRole('button', { name: /تماس با فروشنده/ })[0];
+    fireEvent.click(contactBtn);
+
+    expect(within(contactBtn).getByText(/۰۹۱۲/)).toBeInTheDocument();
+    const warningNote = screen.getByRole('note');
+    expect(warningNote.textContent).toMatch(/دیدبان مزایده صرفاً معرف آگهی است/);
+    expect(warningNote.textContent).toMatch(/بیعانه‌ای/);
+    expect(contactBtn.contains(warningNote)).toBe(false);
+  });
+
+  it('cycles multi-photo WatermarkedImage lightbox slides while keeping object-contain and Didban Verified', async () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('heading', { name: /پژو پارس LX موتور TU5/ }));
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: /پرداخت .* و باز کردن گزارش/ }));
+    await quickLogin('09123456789', '1234');
+    fireEvent.click(screen.getByRole('button', { name: /پرداخت موفق/ }));
+    expect(
+      await screen.findByText(/گالری استاندارد با واترمارک پویا و ضدکپی/)
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /بزرگ‌نمایی/ }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('۱ از ۴')).toBeInTheDocument();
+    expect(within(dialog).getByText('Didban Verified')).toBeInTheDocument();
+    const mediaEl = dialog.querySelector('canvas, img');
+    expect(mediaEl).not.toBeNull();
+    expect(mediaEl?.getAttribute('class') ?? '').toContain('object-contain');
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'عکس بعدی' }));
+    expect(within(dialog).getByText('۲ از ۴')).toBeInTheDocument();
+    expect(within(dialog).getByText('Didban Verified')).toBeInTheDocument();
+    expect(dialog.querySelector('canvas, img')?.getAttribute('class') ?? '').toContain(
+      'object-contain'
+    );
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'عکس قبلی' }));
+    expect(within(dialog).getByText('۱ از ۴')).toBeInTheDocument();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'بستن بزرگ‌نمایی' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('rerenders EngineAudioPlayer between recorded and no_permission without changing key or violating Rules of Hooks', () => {
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { rerender } = render(
+        <EngineAudioPlayer status="recorded" label="تست موتور" durationSec={15} />
+      );
+      expect(screen.getByRole('slider', { name: 'نوار زمان صدای موتور' })).toBeInTheDocument();
+
+      rerender(
+        <EngineAudioPlayer status="no_permission" label="تست موتور" durationSec={15} />
+      );
+      expect(screen.getByText('عدم مجوز استارت در پارکینگ')).toBeInTheDocument();
+
+      rerender(
+        <EngineAudioPlayer status="recorded" label="تست موتور" durationSec={15} />
+      );
+      expect(screen.getByRole('slider', { name: 'نوار زمان صدای موتور' })).toBeInTheDocument();
+      expect(consoleErrorSpy).not.toHaveBeenCalled();
+    } finally {
+      consoleErrorSpy.mockRestore();
+    }
   });
 });

@@ -16,7 +16,7 @@ export const BottomNav: React.FC = () => {
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-z2/98 border-t border-[var(--border-z2)] shadow-[0_-6px_20px_-6px_hsl(var(--shadow-tint)/0.14)] pb-[env(safe-area-inset-bottom)]"
       aria-label="ناوبری موبایل"
     >
       <div className="grid grid-cols-5 h-16 max-w-md mx-auto">
@@ -28,15 +28,16 @@ export const BottomNav: React.FC = () => {
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key)}
-              className={`flex flex-col items-center justify-center gap-1 text-[11px] transition-colors cursor-pointer ${
+              aria-current={isActive ? 'page' : undefined}
+              className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] transition-colors duration-[var(--duration-micro)] ease-[var(--ease-snappy)] active:scale-[0.97] cursor-pointer ${
                 isActive
-                  ? 'text-amber-600 font-bold'
-                  : 'text-slate-500 hover:text-slate-800 font-medium'
+                  ? 'text-[var(--cta-text-link)] font-bold'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)] font-medium'
               }`}
             >
               <div
-                className={`p-1 rounded-lg transition-colors ${
-                  isActive ? 'bg-amber-50' : ''
+                className={`p-1.5 rounded-xl transition-transform duration-[var(--duration-micro)] ease-[var(--ease-snappy)] ${
+                  isActive ? 'bg-[var(--cta-ochre)]/16 scale-[1.06]' : ''
                 }`}
               >
                 <Icon className="w-5 h-5" />

@@ -110,70 +110,91 @@ export function getCountdownParts(deadlineIso: string, nowMs: number = Date.now(
   };
 }
 
-export const AUCTION_TYPE_META: Record<
-  AuctionType,
-  {
-    label: string;
-    shortLabel: string;
-    badgeClass: string;
-    softBgClass: string;
-    borderClass: string;
-    dotClass: string;
-  }
-> = {
+export type AuctionIconName = 'Landmark' | 'ShieldAlert' | 'ParkingSquare' | 'Scale';
+
+export interface AuctionTypeMeta {
+  label: string;
+  shortLabel: string;
+  iconName: AuctionIconName;
+  badgeClass: string;
+  softBgClass: string;
+  borderClass: string;
+  spineClass: string;
+  dotClass: string;
+}
+
+export const AUCTION_TYPE_META: Record<AuctionType, AuctionTypeMeta> = {
   governmental: {
     label: 'دولتی / سازمانی',
     shortLabel: 'دولتی',
-    badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-    softBgClass: 'bg-indigo-50 text-indigo-900',
-    borderClass: 'border-indigo-300',
-    dotClass: 'bg-indigo-600',
+    iconName: 'Landmark',
+    badgeClass:
+      'rounded-md bg-[var(--auc-gov-bg)] text-[var(--auc-gov-fg)] border-[var(--auc-gov-dot)]/35',
+    softBgClass: 'bg-[var(--auc-gov-bg)] text-[var(--auc-gov-fg)]',
+    borderClass: 'border-[var(--auc-gov-dot)]/40',
+    spineClass: 'border-s-[3px] border-s-[var(--auc-gov-dot)]',
+    dotClass: 'bg-[var(--auc-gov-dot)]',
   },
   insurance: {
     label: 'بیمه (تصادفی)',
     shortLabel: 'بیمه',
-    badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
-    softBgClass: 'bg-rose-50 text-rose-900',
-    borderClass: 'border-rose-300',
-    dotClass: 'bg-rose-600',
+    iconName: 'ShieldAlert',
+    badgeClass:
+      'rounded-full bg-[var(--auc-ins-bg)] text-[var(--auc-ins-fg)] border-[var(--auc-ins-dot)]/30 border-s-[3px] border-s-[var(--auc-ins-dot)]',
+    softBgClass: 'bg-[var(--auc-ins-bg)] text-[var(--auc-ins-fg)]',
+    borderClass: 'border-[var(--auc-ins-dot)]/40',
+    spineClass: 'border-s-[3px] border-s-[var(--auc-ins-dot)]',
+    dotClass: 'bg-[var(--auc-ins-dot)]',
   },
   impounded: {
     label: 'توقیفی / پارکینگ',
     shortLabel: 'توقیفی',
-    badgeClass: 'bg-amber-100 text-amber-900 border-amber-300',
-    softBgClass: 'bg-amber-50 text-amber-950',
-    borderClass: 'border-amber-300',
-    dotClass: 'bg-amber-600',
+    iconName: 'ParkingSquare',
+    badgeClass:
+      'rounded-full border-dashed bg-[var(--auc-imp-bg)] text-[var(--auc-imp-fg)] border-[var(--auc-imp-dot)]/55',
+    softBgClass: 'bg-[var(--auc-imp-bg)] text-[var(--auc-imp-fg)]',
+    borderClass: 'border-[var(--auc-imp-dot)]/45 border-dashed',
+    spineClass: 'border-s-[3px] border-s-[var(--auc-imp-dot)]',
+    dotClass: 'bg-[var(--auc-imp-dot)]',
   },
   setad: {
     label: 'ستاد اجرایی',
     shortLabel: 'ستاد اجرایی',
-    badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-    softBgClass: 'bg-emerald-50 text-emerald-950',
-    borderClass: 'border-emerald-300',
-    dotClass: 'bg-emerald-600',
+    iconName: 'Scale',
+    badgeClass:
+      'rounded-full bg-[var(--auc-set-bg)] text-[var(--auc-set-fg)] border-[var(--auc-set-dot)]/40',
+    softBgClass: 'bg-[var(--auc-set-bg)] text-[var(--auc-set-fg)]',
+    borderClass: 'border-[var(--auc-set-dot)]/40',
+    spineClass: 'border-s-[3px] border-s-[var(--auc-set-dot)]',
+    dotClass: 'bg-[var(--auc-set-dot)] ring-2 ring-[var(--auc-set-dot)]/25',
   },
 };
 
 export function getPartAvailabilityMeta(status: PartAvailability): {
   label: string;
   badgeClass: string;
+  iconName: 'CheckCircle2' | 'XCircle' | 'HelpCircle';
 } {
   switch (status) {
     case 'present':
       return {
         label: 'موجود در محل',
-        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        badgeClass: 'bg-[var(--ok-bg)] text-[var(--ok-ink)] border-[var(--ok-ink)]/25',
+        iconName: 'CheckCircle2',
       };
     case 'missing':
       return {
         label: 'کسری مشهود',
-        badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
+        badgeClass:
+          'bg-[var(--auc-ins-bg)] text-[var(--auc-ins-fg)] border-[var(--auc-ins-dot)]/30',
+        iconName: 'XCircle',
       };
     case 'unverified':
       return {
         label: 'غیرقابل رویت',
-        badgeClass: 'bg-slate-200 text-slate-700 border-slate-300',
+        badgeClass:
+          'bg-[var(--surface-z0)] text-[var(--ink-secondary)] border-[var(--border-z2)]',
+        iconName: 'HelpCircle',
       };
   }
 }

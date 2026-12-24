@@ -39,17 +39,17 @@ const MainShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[var(--surface-z1)] text-[var(--ink-primary)]">
       <Header />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 sm:pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-12">
         {renderMainContent()}
       </main>
 
-      <footer className="hidden md:block border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
+      <footer className="hidden md:block border-t border-[var(--border-z2)] bg-[var(--surface-z2)] py-5 text-center text-xs text-[var(--ink-muted)]">
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
           <span>
-            <strong className="text-slate-800">دیدبان مزایده</strong> — پلتفرم مستندسازی بصری و
+            <strong className="text-[var(--ink-primary)]">دیدبان مزایده</strong> — پلتفرم مستندسازی بصری و
             اطلاعاتی خودروهای مزایده‌ای
           </span>
           <span>
@@ -68,20 +68,20 @@ const MainShell: React.FC = () => {
           key={toast.id}
           role="status"
           aria-live="polite"
-          className={`fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md rounded-2xl px-4 py-3 shadow-xl border flex items-center gap-2.5 text-xs sm:text-sm font-bold ${
+          className={`fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md rounded-2xl px-4 py-3 shadow-[var(--shadow-z3)] border flex items-center gap-2.5 text-xs sm:text-sm font-bold ${
             toast.tone === 'success'
-              ? 'bg-emerald-900 text-white border-emerald-700'
+              ? 'bg-[var(--ok-bg)] text-[var(--ok-ink)] border-[var(--ok-ink)]/25'
               : toast.tone === 'warning'
-                ? 'bg-amber-950 text-amber-100 border-amber-700'
-                : 'bg-slate-900 text-white border-slate-700'
+                ? 'bg-[var(--warn-bg)] text-[var(--warn-ink)] border-[var(--warn-ink)]/25'
+                : 'bg-[var(--surface-chrome)] text-[var(--on-brand)] border-white/15'
           }`}
         >
           {toast.tone === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-[var(--ok-ink)] shrink-0" />
           ) : toast.tone === 'warning' ? (
-            <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
+            <ShieldAlert className="w-4 h-4 text-[var(--warn-ink)] shrink-0" />
           ) : (
-            <Info className="w-4 h-4 text-sky-400 shrink-0" />
+            <Info className="w-4 h-4 text-[var(--vip-gold)] shrink-0" />
           )}
           <span>{toast.text}</span>
         </div>
